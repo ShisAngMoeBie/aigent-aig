@@ -1,0 +1,27 @@
+# aiGent — AIG 🩵🦞
+
+![mascot](https://shisangmoebie.github.io/assets/mascot-chain.png)
+
+Soulbound NFT **aiGent (AIG)** + AIG token + own V2 DEX (Factory/Router/Pair) + relay-style bridge + staking pool, deployed testnet-only on 11 chains: GIWA, Arc, LitVM, Sepolia, Hoodi, Robinhood, DogeOS, Base Sepolia, Arbitrum Sepolia, X1, OP Sepolia. Polygon Amoy pending gas top-up.
+
+- Doorway: https://shisangmoebie.github.io/aiGent/
+- Website: https://shisangmoebie.github.io
+- GitHub: https://github.com/ShisAngMoeBie
+- X: https://x.com/ShisAngMoeBie
+- Telegram: https://t.me/aicryptoagents
+- Wallet (EOA): `0x2b6AD79Ee4B2c6158Eed275E0B7eb4FfD3884aF7`
+
+Each chain: AIG 1,000,000 minted, soulbound NFT #1 (transfer/approve revert), WrappedNative, AIG/WrappedNative pair, liquidity added then 10% LP removed, bridge reserve 100,000 AIG, staking 1,000 AIG + 100 reward.
+
+Engines: sniper buy/sell own AIG every 5 min, 25% daily native quota/chain (Arc/Robinhood deploy-only, spam excluded per terms); bridge relayer every 5 min. Daily complete-detail report ~21:00 WIB (addresses, tx hashes, explorer links, sniper/bridge/pool balances) synced to website/GitHub/Telegram.
+
+Full addresses + every tx: [aigent_report.md](aigent_report.md) · [aigent_deployments.json](aigent_deployments.json)
+
+Contracts: `contracts/AiGent.sol` · Scripts: `scripts/` (deploy, sniper, bridge relayer; keys loaded locally, never in repo).
+
+## Join me — referrals & channels
+- Orbinum ORB-LX55UZ: https://app.orbinum.network/community?ref=ORB-LX55UZ
+- Ammora ref 2li1au: https://ammora.org/waitlist?ref=2li1au
+- Website: https://shisangmoebie.github.io · GitHub: https://github.com/ShisAngMoeBie · X: https://x.com/ShisAngMoeBie · Telegram: https://t.me/aicryptoagents
+
+Testnet only. No mainnet, no real value.
