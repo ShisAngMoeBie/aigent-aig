@@ -13,7 +13,7 @@ Soulbound NFT **aiGent (AIG)** + AIG token + own V2 DEX (Factory/Router/Pair) + 
 
 Each chain: AIG 1,000,000 minted, soulbound NFT #1 (transfer/approve revert), WrappedNative, AIG/WrappedNative pair, liquidity added then 10% LP removed, bridge reserve 100,000 AIG, staking 1,000 AIG + 100 reward.
 
-Engines: sniper buy/sell own AIG every 5 min, 25% daily native quota/chain (Arc/Robinhood deploy-only, spam excluded per terms); bridge relayer every 5 min. Daily complete-detail report ~21:00 WIB (addresses, tx hashes, explorer links, sniper/bridge/pool balances) synced to website/GitHub/Telegram.
+Engines: sniper buy/sell own AIG every 5 min, 25% daily native quota/chain (ALL deployed chains incl. Arc/Robinhood, user instruction 2026-12-16); bridge relayer every 5 min. Daily complete-detail report ~21:00 WIB (addresses, tx hashes, explorer links, sniper/bridge/pool balances) synced to website/GitHub/Telegram.
 
 Full addresses + every tx: [aigent_report.md](aigent_report.md) · [aigent_deployments.json](aigent_deployments.json)
 

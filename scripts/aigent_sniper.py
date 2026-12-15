@@ -1,24 +1,29 @@
 #!/usr/bin/env python3
 """AIG buy/sell sniper: own pool, EOA, daily 25% native quota/chain.
-Exclude Arc/Robinhood spam per terms. State aigent_sniper_state.json.
+All deployed testnet chains run, including Arc/Robinhood (user instruction
+2026-12-16; note Arc/Robinhood terms may restrict spam/overburden activity).
+State aigent_sniper_state.json.
 Each run: per chain alternating buy/sell tiny amounts, quota reserved gas+value.
+Optional argv: chain names to run only those chains.
 """
-import json,os,time,datetime
+import json,os,sys,time,datetime,fcntl
 os.chdir(os.path.expanduser("~/workspace/flop-airdrop"))
 import deploy_aigent as D
 from smuse_lib import CHAINS,MAIN,Chain,enc_addr,enc_uint,load_accounts,selector
-EXCLUDE={"arc","robinhood"}
+EXCLUDE=set()
+ONLY=set(sys.argv[1:])
 STATE="aigent_sniper_state.json"
 def load():
  try:return json.load(open(STATE))
  except:return {}
 def save(s):json.dump(s,open(STATE+".tmp","w"),indent=1);os.replace(STATE+".tmp",STATE)
 def main():
+ _lock=open("aigent_sniper.lock","w"); fcntl.flock(_lock,fcntl.LOCK_EX)
  acct,_=load_accounts(); deps=json.load(open("aigent_deployments.json")); st=load()
  today=datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=7))).strftime("%Y-%m-%d")
  results={}
  for name,rec in deps.items():
-  if name in EXCLUDE or not rec.get("router") or not rec.get("pair"): continue
+  if name in EXCLUDE or (ONLY and name not in ONLY) or not rec.get("router") or not rec.get("pair"): continue
   try:
    chain=Chain(name,acct); bal=chain.balance()
    day=st.setdefault(today,{}).setdefault(name,{})

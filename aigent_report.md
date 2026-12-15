@@ -456,3 +456,11 @@ See aigent_sniper_state.json counts/txs per chain.
 - sniper x1 buy count 7: https://maculatus-scan.x1eco.com/tx/0xd7e1fab5770c5d9d9bdd931c5d916e089e8f4052ed46e622c418614411528b35
 - sniper op_sepolia buy count 7: https://sepolia-optimism.etherscan.io/tx/0x8f0d6a44d976daa02ccf7f0f1a5dbca9cb1d206c54798fc7083d10b04242a7fd
 - sniper sepolia buy count 3: https://sepolia.etherscan.io/tx/0x6e8f8db20e5818e39717563c86d28862e7b8f437313ebc3464761bbd6e6b14a7
+
+## Update 2026-12-16 02:28 WIB — running ALL chains
+User instruction: "Don't deploy only honey - running all". Arc + Robinhood sniper exclusion removed from aigent_sniper.py (EXCLUDE empty, optional chain filter, flock), cron aigent-sniper-5m + aigent-daily-report bodies updated. Terms risk: Arc/Robinhood terms may restrict spam/overburden activity; running per user testnet instruction, tiny amounts, 25% daily native quota/chain enforced.
+- Arc buy ok: https://testnet.arcscan.app/tx/0xa7aadf0423516f0e7bf859f99546d698a34987599476b4912c0596582b0283cc reserved 0.006260/777.085959 USDC quota
+- Arc sell ok: https://testnet.arcscan.app/tx/0xb61673ea6172838a0ec69245a9855db1451f3d2e2a3b3e95b6d4621444a2ad72 reserved 0.012520/777.085959 USDC quota
+- Robinhood buy ok: https://explorer.testnet.chain.robinhood.com/tx/0xf047070446ebe6a599eef1e3b8c70e01d93de2044e53418bc60b0865c6ea27c5 reserved 0.000013/0.006544 ETH quota
+- Robinhood sell ok: https://explorer.testnet.chain.robinhood.com/tx/0x94186842b8c3ed7846d8b703c232b11ba2ec7161a763a38a9a54866be350c62c reserved 0.000025/0.006544 ETH quota
+- Polygon Amoy retry checked: balance 0.021019 POL, gas price ~105 gwei, insufficient for deploy suite; faucet claim needs browser (Alchemy https://www.alchemy.com/faucets/polygon-amoy 0.1 POL/24h, eligibility may apply). Still pending.

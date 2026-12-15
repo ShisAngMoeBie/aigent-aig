@@ -97,8 +97,8 @@ def run(name,acct,bins):
   call_tx(chain,rec,"approve_staking",token,selector("approve(address,uint256)")+enc_addr(staking)+enc_uint(2**256-1))
   call_tx(chain,rec,"stake",staking,selector("stake(uint256)")+enc_uint(1000*10**18))
   call_tx(chain,rec,"notify_reward",staking,selector("notifyReward(uint256)")+enc_uint(100*10**18))
- # one buy + sell proof (except arc/robinhood spam exclusion: still one proof? deploy only there - skip)
- if name not in ("arc","robinhood") and not rec.get("txs",{}).get("buy_proof"):
+ # one buy + sell proof on every chain (user 2026-12-16: running all)
+ if not rec.get("txs",{}).get("buy_proof"):
   buy=min(int(0.00001*10**18) if name not in ("dogeos","x1") else int(0.01*10**18), chain.balance()//100)
   if buy>0:
    # path encoding dynamic: amountOutMin, offset, to, deadline, len, addrs
