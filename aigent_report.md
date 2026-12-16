@@ -464,3 +464,11 @@ User instruction: "Don't deploy only honey - running all". Arc + Robinhood snipe
 - Robinhood buy ok: https://explorer.testnet.chain.robinhood.com/tx/0xf047070446ebe6a599eef1e3b8c70e01d93de2044e53418bc60b0865c6ea27c5 reserved 0.000013/0.006544 ETH quota
 - Robinhood sell ok: https://explorer.testnet.chain.robinhood.com/tx/0x94186842b8c3ed7846d8b703c232b11ba2ec7161a763a38a9a54866be350c62c reserved 0.000025/0.006544 ETH quota
 - Polygon Amoy retry checked: balance 0.021019 POL, gas price ~105 gwei, insufficient for deploy suite; faucet claim needs browser (Alchemy https://www.alchemy.com/faucets/polygon-amoy 0.1 POL/24h, eligibility may apply). Still pending.
+
+## Daily report 2026-12-16 21:17 WIB
+- 11 testnets live-verified (balances/reserves/bridge reserve per chain; code sizes rechecked on giwa/arc/litvm/robinhood/dogeos/op_sepolia, getCode truncated by RPC on hoodi/base_sepolia/arbitrum_sepolia/x1/sepolia — token/pair calls + sniper txs prove live). Polygon Amoy pending: 0.016583 POL @ block 55,607,894, gas 56 gwei, insufficient for deploy suite.
+- Sniper (aigent-sniper-5m, all 11 chains incl Arc/Robinhood, 25% daily quota): 1,615 swaps today — hoodi 128, giwa 149, litvm 157, dogeos 160, base_sepolia 157, arbitrum_sepolia 155, x1 156, op_sepolia 137, sepolia 100, arc 138, robinhood 178. Last run succeeded 21:14 WIB. Mass RPC timeouts since ~15:57 WIB, quota never exhausted.
+- Bridge relayer (aigent-bridge-relayer): enabled, 4 consecutive failed runs 20:57-21:12 WIB (RPC head timeouts 10-11 chains, only Robinhood scans); last success 20:52 WIB relay 0.001 AIG GIWA->Hoodi src https://sepolia-explorer.giwa.io/tx/0x241743f6e141a269f77d1c1d700a252ddd5d768d037fd95f9d99d2ac4f39d91c dest https://hoodi.etherscan.io/tx/0xd68b758e75f6ddf1d115e94ae3a1eb29e11a57086e612e589fca0653b47755ed ; pending 0, failed 0.
+- EOA native low: op_sepolia 0.000739 ETH, giwa 0.005526 ETH, robinhood 0.010165 ETH — faucet top-ups eventually.
+- Full complete-detail report: daily chat report 2026-12-16 (report_check PASS, 229 tx hashes). Telegram already posted today (#27), no second post.
+- Referrals: Orbinum ORB-LX55UZ https://app.orbinum.network/community?ref=ORB-LX55UZ · Ammora 2li1au https://ammora.org/waitlist?ref=2li1au · https://shisangmoebie.github.io · https://github.com/ShisAngMoeBie · https://x.com/ShisAngMoeBie · https://t.me/aicryptoagents
