@@ -472,3 +472,11 @@ User instruction: "Don't deploy only honey - running all". Arc + Robinhood snipe
 - EOA native low: op_sepolia 0.000739 ETH, giwa 0.005526 ETH, robinhood 0.010165 ETH — faucet top-ups eventually.
 - Full complete-detail report: daily chat report 2026-12-16 (report_check PASS, 229 tx hashes). Telegram already posted today (#27), no second post.
 - Referrals: Orbinum ORB-LX55UZ https://app.orbinum.network/community?ref=ORB-LX55UZ · Ammora 2li1au https://ammora.org/waitlist?ref=2li1au · https://shisangmoebie.github.io · https://github.com/ShisAngMoeBie · https://x.com/ShisAngMoeBie · https://t.me/aicryptoagents
+
+## Daily report 2026-12-17 21:24 WIB
+- 11 testnets live-verified (token/pair/balance/reserve calls all chains; full getCode sizes litvm/robinhood/dogeos/op_sepolia, partial arbitrum_sepolia, others token/pair calls + sniper txs prove live). Polygon Amoy pending: 0.016583 POL @ block 55,694,603, gas 131.707 gwei, insufficient for deploy suite, no addresses yet.
+- Sniper (aigent-sniper-5m, all 11 chains incl Arc/Robinhood, 25% daily quota, terms risk noted): 1,225 swaps today across 10 chains — hoodi 143, giwa 66 (quota reached), arc 187, litvm 146, robinhood 39, dogeos 177, base_sepolia 48, arbitrum_sepolia 85, x1 185, sepolia 149, op_sepolia 0 (insufficient gas). Last success 21:21 WIB. Low native: op_sepolia 0.000433 ETH, base_sepolia 0.000579 ETH, robinhood 0.000620 ETH, arbitrum_sepolia 0.000635 ETH.
+- Bridge relayer (aigent-bridge-relayer): enabled, last success 21:18 WIB; snapshot pending 15, failed 0; 21:12 WIB run relayed 28 x 0.001 AIG to Hoodi (11 LitVM, 16 DogeOS, 1 GIWA), 23 confirmed.
+- Telegram already posted today 20:55 WIB (message_id 30), no second post (max 1/day).
+- Full complete-detail report: daily chat report 2026-12-17 (report_check PASS, 256 tx hashes, 177 addresses, 357 links), saved ~/workspace/goals/testnet-airdrop-farming-flop-giwa-and-arc/hidden_files/aigent-daily-report-2026-12-17.md
+- Referrals: muse.ai invite code 4FYQ09 https://muse.ai · Orbinum ORB-LX55UZ https://app.orbinum.network/community?ref=ORB-LX55UZ · Ammora 2li1au https://ammora.org/waitlist?ref=2li1au · https://shisangmoebie.github.io · https://github.com/ShisAngMoeBie · https://x.com/ShisAngMoeBie · https://t.me/aicryptoagents
