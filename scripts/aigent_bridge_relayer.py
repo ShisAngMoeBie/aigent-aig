@@ -37,6 +37,18 @@ Cursor / duplicate safety (unchanged semantics, hardened):
 - AIGENT_RELAYER_DRY_RUN=1 scans and reports without sending or
   saving state.
 Testnet only. Keys are loaded locally, never printed.
+
+Lag-heal 2026-12-17: per-chain free-public endpoint rotation with
+persisted endpoint health/cooldown in state _endpoints (reads rotate on
+network failure; sends are never blind-resent — ambiguous sends stay in
+_pending and are verified via any healthy endpoint), lag-first chain
+ordering, adaptive getLogs chunk growth on empty windows (cap 10,000,
+base_sepolia 200) so fast chains catch up, per-chain lag health report
+(aigent_bridge_health.json/.md) and volume gate file
+(aigent_volume_gate.json): chains lagging >20,000 blocks (or head
+unknown) get bridge_volume_allowed=false, which volume_engine4 uses to
+swap its aig_bridge mix item for aig_transfer on that chain only —
+volume itself never halts.
 """
 import fcntl, gzip, json, os, sys, time, urllib.request
 from concurrent.futures import ThreadPoolExecutor
@@ -78,6 +90,27 @@ RECEIPT_WAIT_S = 12.0
 PENDING_EXPIRE_S = 1800
 MAX_FAILED_ATTEMPTS = 5
 MAX_FAILED_RETRIES_PER_RUN = 10
+MAX_CHUNK = 10000
+LAG_CAUGHT_UP = 2000
+LAG_GATE_BLOCKS = int(os.environ.get("AIGENT_LAG_GATE_BLOCKS", "20000"))
+EP_COOLDOWN_S = 600
+# Free public fallbacks only (verified live 2026-12-17 where noted);
+# single-endpoint chains keep retrying their official endpoint.
+FALLBACK_RPC = {
+    "sepolia": ["https://sepolia.gateway.tenderly.co"],
+    "hoodi": ["https://ethereum-hoodi.drpc.org",
+              "https://rpc.hoodi.ethpandaops.io"],
+    "arc": ["https://rpc.testnet.arc.network"],
+    "base_sepolia": ["https://base-sepolia-rpc.publicnode.com",
+                     "https://base-sepolia.drpc.org"],
+    "arbitrum_sepolia": ["https://arbitrum-sepolia-rpc.publicnode.com",
+                         "https://arbitrum-sepolia.drpc.org"],
+    "op_sepolia": ["https://optimism-sepolia-rpc.publicnode.com",
+                   "https://optimism-sepolia.drpc.org"],
+}
+EP_STATE = {}          # persisted in state["_endpoints"]
+EP_SWITCHES = []       # endpoint switches this run (proof/report)
+HEALTH_DIR = os.environ.get("AIGENT_HEALTH_DIR", ".")
 UA = {"User-Agent": "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/120.0 Mobile Safari/537.36",
       "Content-Type": "application/json", "Accept-Encoding": "gzip"}
 
@@ -143,6 +176,148 @@ def rpc_batch(url, calls):
     return results
 
 
+def endpoints_for(name):
+    """Healthy-first endpoint list for a chain (primary preferred)."""
+    urls = [CHAINS[name]["rpc"]] + FALLBACK_RPC.get(name, [])
+    urls = list(dict.fromkeys(urls))
+    now = time.time()
+    def key(item):
+        i, u = item
+        h = EP_STATE.get(name, {}).get(u, {})
+        return (1 if h.get("cooldown_until", 0) > now else 0,
+                h.get("fails", 0), i)
+    return [u for _, u in sorted(enumerate(urls), key=key)]
+
+
+def ep_mark(name, url, ok, err=""):
+    h = EP_STATE.setdefault(name, {}).setdefault(url, {"fails": 0})
+    if ok:
+        h["fails"] = 0
+        h["last_ok"] = int(time.time())
+        h.pop("cooldown_until", None)
+    else:
+        h["fails"] = h.get("fails", 0) + 1
+        h["last_fail"] = int(time.time())
+        h["last_error"] = str(err)[:160]
+        if h["fails"] >= 2:
+            h["cooldown_until"] = int(time.time()) + EP_COOLDOWN_S
+
+
+def rpc_chain(name, method, params, retries=2):
+    """Read RPC with endpoint rotation on network failure.
+
+    Deterministic JSON-RPC errors raise immediately (no rotation).
+    """
+    last = None
+    for i, url in enumerate(endpoints_for(name)):
+        try:
+            out = rpc_fast(url, method, params, retries=retries)
+            ep_mark(name, url, True)
+            if i:
+                EP_SWITCHES.append({"chain": name, "method": method,
+                                    "to": url})
+            return out
+        except RpcError:
+            raise
+        except Exception as e:
+            if "budget exhausted" not in str(e):
+                ep_mark(name, url, False, e)
+            last = e
+    raise last
+
+
+def rpc_batch_chain(name, calls):
+    last = None
+    for i, url in enumerate(endpoints_for(name)):
+        try:
+            out = rpc_batch(url, calls)
+            ep_mark(name, url, True)
+            if i:
+                EP_SWITCHES.append({"chain": name, "method": "batch",
+                                    "to": url})
+            return out
+        except RpcError:
+            raise
+        except Exception as e:
+            if "budget exhausted" not in str(e):
+                ep_mark(name, url, False, e)
+            last = e
+    raise last
+
+
+def lag_status(lag, head_known=True):
+    if not head_known or lag is None:
+        return "blocked"
+    if lag <= LAG_CAUGHT_UP:
+        return "caught_up"
+    if lag <= LAG_GATE_BLOCKS:
+        return "lagging"
+    return "blocked"
+
+
+def build_health(names, state, heads, errors):
+    """Per-chain checkpoint/head/lag + volume-gate decision."""
+    failing = {}
+    for e in errors:
+        failing.setdefault(e.get("chain"), e.get("error", "")[:160])
+    chains = {}
+    for name in names:
+        cursor = (state.get(name) or {}).get("block")
+        head = heads.get(name)
+        lag = (head - cursor) if (head is not None
+                                  and cursor is not None) else None
+        status = lag_status(lag, head is not None)
+        eps = EP_STATE.get(name, {})
+        bad = [u for u, h in eps.items() if h.get("fails")]
+        chains[name] = {
+            "checkpoint": cursor, "head": head, "lag": lag,
+            "status": status,
+            "bridge_volume_allowed": status != "blocked",
+            "failing_endpoints": bad,
+            "last_error": failing.get(name),
+        }
+    return {"generated_at": int(time.time()),
+            "lag_gate_blocks": LAG_GATE_BLOCKS,
+            "caught_up_blocks": LAG_CAUGHT_UP,
+            "all_caught_up": all(c["status"] == "caught_up"
+                                 for c in chains.values()),
+            "chains": chains}
+
+
+def write_health(health):
+    if DRY_RUN and "AIGENT_HEALTH_DIR" not in os.environ:
+        return
+    os.makedirs(HEALTH_DIR, exist_ok=True)
+    with open(os.path.join(HEALTH_DIR, "aigent_bridge_health.json"),
+              "w") as f:
+        json.dump(health, f, indent=1)
+    gate = {"generated_at": health["generated_at"],
+            "lag_gate_blocks": health["lag_gate_blocks"],
+            "rule": "bridge_volume_allowed=false -> volume swaps "
+                    "aig_bridge for aig_transfer on that chain only",
+            "chains": dict(health["chains"])}
+    if "x1" in gate["chains"]:  # volume engine key alias
+        gate["chains"]["x1_ecochain"] = gate["chains"]["x1"]
+    with open(os.path.join(HEALTH_DIR, "aigent_volume_gate.json"),
+              "w") as f:
+        json.dump(gate, f, indent=1)
+    lines = ["# aiGent bridge lag health", "",
+             "| Chain | Checkpoint | Head | Lag | Status | "
+             "Bridge volume |", "|---|---:|---:|---:|---|---|"]
+    for name, c in health["chains"].items():
+        fmt = lambda v: f"{v:,}" if isinstance(v, int) else "unknown"
+        lines.append(f"| {name} | {fmt(c['checkpoint'])} | "
+                     f"{fmt(c['head'])} | {fmt(c['lag'])} | "
+                     f"{c['status']} | "
+                     f"{'allowed' if c['bridge_volume_allowed'] else 'HELD'} |")
+        if c["failing_endpoints"]:
+            lines.append(f"| ↳ failing endpoint | "
+                         f"{', '.join(c['failing_endpoints'])} | | | | |")
+    with open(os.path.join(HEALTH_DIR, "aigent_bridge_health.md"),
+              "w") as f:
+        f.write("\n".join(lines) + "\n")
+
+
 def save_state(state):
     if DRY_RUN:
         return
@@ -154,16 +329,17 @@ def save_state(state):
     os.replace(tmp, STATE)
 
 
-def get_logs(url, address, start, end):
-    """eth_getLogs with immediate span halving. Returns (logs, covered_end)."""
+def get_logs(name, address, start, end):
+    """eth_getLogs: span halving on RPC errors, endpoint rotation on
+    network failure. Returns (logs, covered_end)."""
     span = end - start + 1
     while True:
         try:
-            logs = rpc_fast(url, "eth_getLogs",
-                            [{"fromBlock": hex(start),
-                              "toBlock": hex(start + span - 1),
-                              "address": address, "topics": [TOPIC]}],
-                            retries=3)
+            logs = rpc_chain(name, "eth_getLogs",
+                             [{"fromBlock": hex(start),
+                               "toBlock": hex(start + span - 1),
+                               "address": address, "topics": [TOPIC]}],
+                             retries=2)
             return logs, start + span - 1
         except RpcError:
             if span <= MIN_CHUNK:
@@ -178,7 +354,7 @@ class Dest:
         self.name = name
         self.acct = acct
         self.cfg = CHAINS[name]
-        self.url = self.cfg["rpc"]
+        self.url = endpoints_for(name)[0]
         self.bridge = deps[name]["bridge"]
         self.nonce = None
         self.gas = None
@@ -192,7 +368,7 @@ class Dest:
     def _ensure_nonce(self):
         if self.nonce is None:
             try:
-                res = rpc_batch(self.url, [
+                res = rpc_batch_chain(self.name, [
                     ("eth_getTransactionCount", [self.acct.address, "pending"]),
                     ("eth_getTransactionCount", [self.acct.address, "latest"])])
                 vals = [int(r, 16) for r in res if isinstance(r, str)]
@@ -200,8 +376,8 @@ class Dest:
                     raise RpcError("nonce batch failed")
                 self.nonce = max(vals)
             except Exception:
-                self.nonce = int(rpc_fast(
-                    self.url, "eth_getTransactionCount",
+                self.nonce = int(rpc_chain(
+                    self.name, "eth_getTransactionCount",
                     [self.acct.address, "pending"]), 16)
 
     def _ensure_fee(self, sample_data):
@@ -210,7 +386,7 @@ class Dest:
         est = {"from": self.acct.address, "to": self.bridge,
                "value": "0x0", "data": sample_data}
         try:
-            res = rpc_batch(self.url, [
+            res = rpc_batch_chain(self.name, [
                 ("eth_estimateGas", [est]),
                 ("eth_getBlockByNumber", ["latest", False]),
                 ("eth_maxPriorityFeePerGas", [])])
@@ -223,13 +399,13 @@ class Dest:
         except Exception:
             base, prio = 0, 10 ** 8
             try:
-                g = rpc_fast(self.url, "eth_estimateGas", [est], retries=1)
+                g = rpc_chain(self.name, "eth_estimateGas", [est], retries=1)
                 self.gas = max(120_000, int(int(g, 16) * 1.3))
             except Exception:
                 pass
             try:
-                blk = rpc_fast(self.url, "eth_getBlockByNumber",
-                               ["latest", False], retries=1)
+                blk = rpc_chain(self.name, "eth_getBlockByNumber",
+                                ["latest", False], retries=1)
                 base = int(blk.get("baseFeePerGas", "0x0"), 16)
             except Exception:
                 pass
@@ -248,6 +424,7 @@ class Dest:
         from eth_utils import to_checksum_address
         data = (selector("bridgeIn(uint256,address,bytes32)")
                 + enc_uint(amount) + enc_addr(recipient) + src_tx[2:])
+        self.url = endpoints_for(self.name)[0]
         self._ensure_nonce()
         self._ensure_fee(data)
         for attempt in range(2):
@@ -295,21 +472,21 @@ class AmbiguousSend(Exception):
         self.tx_hash = tx_hash
 
 
-def batch_receipts(url, hashes):
-    """{hash: receipt-or-None} via one batch request (fallback sequential)."""
+def batch_receipts(name, hashes):
+    """{hash: receipt-or-None}; rotating endpoints, sequential fallback."""
     if not hashes:
         return {}
     try:
-        res = rpc_batch(url, [("eth_getTransactionReceipt", [h])
-                              for h in hashes])
+        res = rpc_batch_chain(name, [("eth_getTransactionReceipt", [h])
+                                     for h in hashes])
         return {h: (r if isinstance(r, dict) else None)
                 for h, r in zip(hashes, res)}
     except Exception:
         out = {}
         for h in hashes:
             try:
-                out[h] = rpc_fast(url, "eth_getTransactionReceipt", [h],
-                                  retries=1)
+                out[h] = rpc_chain(name, "eth_getTransactionReceipt", [h],
+                                   retries=1)
             except Exception:
                 out[h] = None
         return out
@@ -322,17 +499,17 @@ def batch_processed(dest, src_txs):
                 "data": selector("processed(bytes32)") + s[2:]}, "latest"])
              for s in src_txs]
     try:
-        res = rpc_batch(dest.url, calls)
+        res = rpc_batch_chain(dest.name, calls)
         if any(not isinstance(r, str) for r in res):
             raise RpcError("processed batch partial failure")
         return {s: int(r, 16) != 0 for s, r in zip(src_txs, res)}
     except Exception:
         out = {}
         for s in src_txs:
-            r = rpc_fast(dest.url, "eth_call",
-                         [{"to": dest.bridge,
-                           "data": selector("processed(bytes32)") + s[2:]},
-                          "latest"], retries=2)
+            r = rpc_chain(dest.name, "eth_call",
+                          [{"to": dest.bridge,
+                            "data": selector("processed(bytes32)") + s[2:]},
+                           "latest"], retries=2)
             out[s] = int(r, 16) != 0
         return out
 
@@ -346,6 +523,8 @@ def main():
         state = json.load(open(STATE))
     except Exception:
         state = {}
+    global EP_STATE
+    EP_STATE = state.setdefault("_endpoints", {})
     pending = state.setdefault("_pending", {})   # src_tx -> record
     failed = state.setdefault("_failed", [])     # list of records
     relayed, errors, seen = [], [], set()
@@ -381,7 +560,7 @@ def main():
                 by_dest.setdefault(rec["dest"], []).append((rec, h))
             still = []
             for dname, items in by_dest.items():
-                receipts = batch_receipts(dest(dname).url,
+                receipts = batch_receipts(dname,
                                           [h for _, h in items])
                 for rec, h in items:
                     r = receipts.get(h)
@@ -430,7 +609,7 @@ def main():
                 accepted = False
                 try:
                     time.sleep(1.5)
-                    res = rpc_batch(d.url, [
+                    res = rpc_batch_chain(d.name, [
                         ("eth_getTransactionReceipt", [e.tx_hash]),
                         ("eth_getTransactionCount",
                          [acct.address, "pending"])])
@@ -467,7 +646,7 @@ def main():
         for dname, items in by_dest.items():
             if remaining() <= 10:
                 break
-            receipts = batch_receipts(dest(dname).url,
+            receipts = batch_receipts(dname,
                                       [r["dest_tx"] for _, r in items])
             for src_tx, rec in items:
                 r = receipts.get(rec["dest_tx"])
@@ -545,8 +724,8 @@ def main():
 
     def fetch_head(name):
         try:
-            return name, int(rpc_fast(CHAINS[name]["rpc"],
-                                      "eth_blockNumber", [], retries=2), 16)
+            return name, int(rpc_chain(name, "eth_blockNumber", [],
+                                       retries=2), 16)
         except Exception as e:
             return name, e
 
@@ -559,6 +738,11 @@ def main():
                 errors.append({"chain": name,
                                "error": f"head: {str(h)[:160]}"})
 
+    # Lag-first: most-behind chains scan first so they heal earliest.
+    def _lag(n):
+        cur = (state.get(n) or {}).get("block")
+        return (heads[n] - cur) if (n in heads and cur is not None) else -1
+    order = sorted(order, key=_lag, reverse=True)
     scanned = {}
     for idx, name in enumerate(order):
         if remaining() <= 8 or len(relayed) >= MAX_RELAYS:
@@ -573,7 +757,8 @@ def main():
             rec_state["block"] = start
         chunk = int(rec_state.get("chunk")
                     or CHUNK.get(name, DEFAULT_CHUNK))
-        chunk = max(MIN_CHUNK, min(chunk, CHUNK.get(name, DEFAULT_CHUNK)))
+        chunk_cap = CHUNK.get(name, MAX_CHUNK)
+        chunk = max(MIN_CHUNK, min(chunk, chunk_cap))
         chains_left = len(order) - idx
         fair = remaining() / max(1, chains_left)
         chain_deadline = time.time() + max(12.0, min(45.0, fair * 1.5))
@@ -590,10 +775,9 @@ def main():
                     window.append((s, e))
                     s = e + 1
                 bridge = deps[name]["bridge"]
-                url = CHAINS[name]["rpc"]
                 def _fetch(se):
                     try:
-                        logs, covered = get_logs(url, bridge, se[0], se[1])
+                        logs, covered = get_logs(name, bridge, se[0], se[1])
                         return logs, covered, None
                     except Exception as e:
                         return [], se[0] - 1, e
@@ -668,15 +852,23 @@ def main():
                         break
                 if not progressed:
                     break
+                if sum(len(f[0]) for f in fetched) == 0 and chunk < chunk_cap:
+                    # Empty window: grow span so fast chains catch up.
+                    chunk = min(chunk_cap, chunk * 2)
+                    rec_state["chunk"] = chunk
         except Exception as e:
             errors.append({"chain": name, "error": str(e)[:200]})
         scanned[name] = {"cursor": rec_state.get("block"), "head": latest,
                          "lag": latest - (rec_state.get("block") or latest),
                          "chunks": chunks_done}
 
+    health = build_health(names, state, heads, errors)
+    state["_health"] = health
+    write_health(health)
     save_state(state)
     print(json.dumps({
         "relayed": relayed, "errors": errors, "scanned": scanned,
+        "health": health, "endpoint_switches": EP_SWITCHES,
         "pending": len(pending), "failed": len(failed),
         "elapsed_s": round(time.time() - START, 1),
         "budget_s": BUDGET_S, "dry_run": DRY_RUN}, indent=1))
