@@ -20,6 +20,8 @@ Full addresses + every tx: [aigent_report.md](aigent_report.md) · [aigent_deplo
 Contracts: `contracts/AiGent.sol` · Scripts: `scripts/` (deploy, sniper, bridge relayer; keys loaded locally, never in repo).
 
 ## Join me — referrals & channels
+- 🩵 Muse.ai — invite code 4FYQ09: https://muse.ai
+- Linktree: https://linktr.ee/ShisAngMoeBie
 - Orbinum ORB-LX55UZ: https://app.orbinum.network/community?ref=ORB-LX55UZ
 - Ammora ref 2li1au: https://ammora.org/waitlist?ref=2li1au
 - Website: https://shisangmoebie.github.io · GitHub: https://github.com/ShisAngMoeBie · X: https://x.com/ShisAngMoeBie · Telegram: https://t.me/aicryptoagents
