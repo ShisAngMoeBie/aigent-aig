@@ -1,0 +1,59 @@
+{
+  "network": "testnet2",
+  "created": true,
+  "identity": {
+    "chainPubkey": "038ef26608b1ae6bf51a55074dd86f37285bdddba9e685a6e8106e0640b320af86",
+    "directAddress": "DIRECT://0000695ebe6b9becabfe3bb092d5a97f9f8e8d153ee529d9ec2a3f702ff8862e39579e6520b6",
+    "ipnsName": "12D3KooWedb71e8a989ec89a147dd80b3e6d145173fdcbc1"
+  },
+  "steps": {
+    "mintUct": {
+      "success": true,
+      "tokenId": "11252af46312d7ef65ca4edb6915e482404848edefb0a850a6fb4cd3364b09e2"
+    },
+    "mintNft": {
+      "success": true,
+      "tokenId": "a8706de47c050435bf1f3b728069c9bd22e6bbff8d759c89089e938e66d30f20"
+    },
+    "assets": [
+      {
+        "coinId": "f581d30f593e4b369d684a4563b5246f07b1d265f7178a2c0a82b81f39c24dc0",
+        "symbol": "UCT",
+        "name": "Unicity",
+        "decimals": 18,
+        "iconUrl": "https://raw.githubusercontent.com/unicitynetwork/unicity-ids/refs/heads/main/unicity_logo_32.png",
+        "totalAmount": "1000000",
+        "tokenCount": 1,
+        "confirmedAmount": "1000000",
+        "unconfirmedAmount": "0",
+        "confirmedTokenCount": 1,
+        "unconfirmedTokenCount": 0,
+        "transferringTokenCount": 0,
+        "transferringAmount": "0",
+        "priceUsd": null,
+        "priceEur": null,
+        "change24h": null,
+        "fiatValueUsd": null,
+        "fiatValueEur": null
+      }
+    ],
+    "coinless": [
+      {
+        "tokenId": "a8706de47c050435bf1f3b728069c9bd22e6bbff8d759c89089e938e66d30f20",
+        "tokenType": "971a26eef0e3aeb22bd3e7d44c47ce963400037e8df42b50d4d44e1589f83826",
+        "name": "unicity",
+        "stateHash": "0000f6d863c839ac820e28c7967dc6d96ee6f6b06bce0934c649a6c30a9ee1aa3e45",
+        "transferring": false,
+        "createdAt": 1797708046567,
+        "updatedAt": 1797708046567
+      }
+    ],
+    "listNft": {
+      "error": "Cannot read properties of null (reading 'postIntent')"
+    },
+    "launchIntent": {
+      "error": "Cannot read properties of null (reading 'postIntent')"
+    }
+  },
+  "coinId": "f581d30f593e4b369d684a4563b5246f07b1d265f7178a2c0a82b81f39c24dc0"
+}

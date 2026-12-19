@@ -1,0 +1,25 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SambFun + SambSea — Unicity Sphere</title><style>
+html,body{overflow-x:clip}body{font-family:system-ui;margin:0;background:#eaf7fd;color:#123344}header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:16px;background:#fff}nav{overflow-x:auto;white-space:nowrap}nav a{margin-right:14px;color:#123344}main{max-width:1200px;margin:auto;padding:16px;display:grid;grid-template-columns:1fr 1fr;gap:16px}.card{background:#fff;border-radius:16px;padding:18px;box-shadow:0 2px 12px #0001}button{background:#123344;color:#fff;border:0;border-radius:10px;padding:10px 14px;margin:4px;cursor:pointer}input{padding:9px;border:1px solid #bfe9f5;border-radius:8px;margin:4px}img{max-width:100%;height:auto}pre{white-space:pre-wrap;background:#123344;color:#bfe9f5;padding:12px;border-radius:12px;grid-column:1/-1}@media(max-width:720px){main{grid-template-columns:1fr}}
+</style></head><body>
+<header><div style="font-size:42px">🦞🕶️</div><div><h1>SambFun + SambSea</h1><p>Public PumpFun-style launchpad + OpenSea-style NFT marketplace on <b>Unicity Sphere testnet2</b>. Anyone can connect Sphere web wallet and sign themselves — keys stay in your wallet.</p></div>
+<nav><a href="https://unicity.network/developers">Unicity Developers</a><a href="https://sphere.unicity.network">Sphere Wallet</a><a href="https://github.com/ShisAngMoeBie">GitHub</a><a href="https://x.com/ShisAngMoeBie">X</a><a href="https://t.me/aicryptoagents">Telegram</a></nav></header>
+<main>
+<section class="card"><h2>🔗 Sphere Wallet</h2><p id="who">Not connected</p><button id="connect">Connect Sphere Wallet</button><button id="sign">Sign session message</button><p>Testnet2 only. No seed import. Every signature/payment is approved by you in Sphere.</p></section>
+<section class="card"><h2>🚀 SambFun — SAMB</h2><p>Price: <b id="price"></b><br><span id="progress"></span><br>Your curve balance: <b id="mine"></b></p>
+<input id="lname" value="Samb Lobster"><input id="lsym" value="SAMB"><button id="launchBtn">Launch (sign)</button><br>
+<input id="amt" type="number" value="1" step="0.1"> UCT <button id="buy">Buy curve</button><button id="sell">Sell half</button>
+<p>Bonding curve: constant-product, 30 virtual UCT, graduation at 85 real UCT.</p></section>
+<section class="card"><h2>🌊 SambSea — NFT Marketplace</h2><p>Genesis collection live on testnet2: Samb Lobster #1<br><code>a8706de47c050435bf1f3b728069c9bd22e6bbff8d759c89089e938e66d30f20</code></p>
+<input id="nftName" value="Samb Lobster #2"><button id="mintNft">Mint NFT (wallet approves)</button><br>
+<input id="nftId" placeholder="NFT tokenId"><input id="nftPrice" type="number" value="1"> UCT <button id="listNft">List (sign)</button><br>
+<input id="seller" placeholder="Seller @nametag"><button id="offer">Make offer / payment request</button>
+<p>Note: Sphere wallet does not yet implement send_nft (-32601) — buy settlement completes via payment request + seller transfer when supported.</p></section>
+<section class="card"><h2>Join me — referrals & channels</h2><p>
+muse.ai code <b>4FYQ09</b> · <a href="https://muse.ai">muse.ai</a><br>
+Orbinum <a href="https://app.orbinum.network/community?ref=ORB-LX55UZ">ORB-LX55UZ</a> ·
+Ammora <a href="https://ammora.org/waitlist?ref=2li1au">2li1au</a> ·
+GAMA <a href="https://launch.gamatiles.com/firing?ref=samb">samb</a><br>
+<a href="https://shisangmoebie.github.io">Website</a> · <a href="https://github.com/ShisAngMoeBie">GitHub</a> · <a href="https://x.com/ShisAngMoeBie">X @ShisAngMoeBie</a> · <a href="https://t.me/aicryptoagents">Telegram @aicryptoagents</a></p>
+<p>🩵 Origami mascot + red lobster + sunglasses — muse.ai / AI CRYPTO AGENTS</p></section>
+<pre id="log"></pre></main><script src="app.bundle.js"></script></body></html>

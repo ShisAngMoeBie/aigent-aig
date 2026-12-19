@@ -1,0 +1,20 @@
+{
+  "name": "sambfun-sambsea",
+  "version": "1.0.0",
+  "description": "Public SambFun launchpad + SambSea NFT marketplace on Unicity Sphere testnet2",
+  "main": "index.js",
+  "scripts": {
+    "test": "node test.mjs",
+    "build": "esbuild src/app.js --bundle --format=iife --outfile=public/app.bundle.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@unicitylabs/sphere-sdk": "^0.19.2",
+    "ws": "^8.23.4"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
+}
