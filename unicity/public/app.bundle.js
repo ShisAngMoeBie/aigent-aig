@@ -1110,8 +1110,10 @@
   };
 
   // src/app.js
+  var GENESIS = "a8706de47c050435bf1f3b728069c9bd22e6bbff8d759c89089e938e66d30f20";
   var client = null;
   var identity = null;
+  var mode = "buy";
   var inIframe = (() => {
     try {
       return window.parent !== window;
@@ -1122,98 +1124,190 @@
   var $ = (id) => document.getElementById(id);
   var log = (m) => {
     $("log").textContent += m + "\n";
+    $("log").scrollTop = 1e9;
   };
   var launch = new Launch({ name: "Samb Lobster", symbol: "SAMB", creator: "public" });
   var myTokens = 0;
+  var fmt = (n) => Number(n).toLocaleString(void 0, { maximumFractionDigits: Math.abs(n) >= 1e3 ? 0 : 6 });
+  function humanPrice(p) {
+    return p < 1e-3 ? (p * 1e9).toFixed(1) + " nano-UCT" : fmt(p) + " UCT";
+  }
+  function step(n) {
+    document.querySelectorAll("#stepper span").forEach((s) => {
+      const i = +s.dataset.s;
+      s.className = i < n ? "done" : i === n ? "on" : "";
+    });
+  }
   function render() {
-    $("price").textContent = launch.price.toExponential(3) + " UCT";
-    $("progress").textContent = Math.min(100, launch.realUct / 85 * 100).toFixed(1) + "% to graduation (" + launch.realUct.toFixed(2) + "/85 UCT)";
-    $("mine").textContent = myTokens.toLocaleString() + " SAMB";
+    $("price").textContent = humanPrice(launch.price);
+    $("price").title = launch.price.toExponential(3) + " UCT";
+    $("rawPrice").textContent = launch.price.toExponential(3) + " UCT";
+    const pct = Math.min(100, launch.realUct / 85 * 100);
+    $("progress").textContent = pct.toFixed(1) + "% to graduation (" + launch.realUct.toFixed(2) + "/85 UCT)";
+    $("barFill").style.width = pct + "%";
+    $("mine").textContent = fmt(myTokens) + " SAMB";
+    $("mine2").textContent = fmt(myTokens) + " SAMB";
+    $("modeBuy").setAttribute("aria-pressed", mode === "buy");
+    $("modeSell").setAttribute("aria-pressed", mode === "sell");
+    $("amtUnit").textContent = mode === "buy" ? "UCT" : "SAMB";
+    $("trade").textContent = mode === "buy" ? "Buy SAMB (Sphere sign)" : "Sell SAMB (Sphere sign)";
+    $("trade").disabled = mode === "sell" && myTokens <= 0;
+    const chips = mode === "buy" ? [0.5, 1, 5] : [25, 50, "MAX"];
+    $("chips").innerHTML = chips.map((c) => '<button type="button" data-chip="' + c + '">' + (mode === "buy" ? c + " UCT" : c + (c === "MAX" ? "" : "%")) + "</button>").join("");
+    document.querySelectorAll("[data-chip]").forEach((b) => b.onclick = () => {
+      const c = b.dataset.chip;
+      $("amt").value = mode === "buy" ? c : c === "MAX" ? myTokens : myTokens * Number(c) / 100;
+      estimate();
+    });
+    estimate();
+  }
+  function estimate() {
+    const a = parseFloat($("amt").value);
+    const el = $("estimate");
+    if (!isFinite(a) || a <= 0) {
+      el.textContent = "Enter an amount to see the estimate.";
+      return;
+    }
+    try {
+      el.textContent = mode === "buy" ? "Est. out: ~" + fmt(launch.quoteBuy(a).tokens) + " SAMB" : "Est. out: ~" + fmt(launch.quoteSell(a).uct) + " UCT";
+    } catch (e) {
+      el.textContent = "Estimate unavailable: " + e.message;
+    }
   }
   async function connect() {
     log(inIframe ? "Connecting via Sphere iframe\u2026" : "Opening Sphere wallet tab\u2026 approve there, then approve the action in that same tab");
     const r = await autoConnect({ dapp: { name: "SambFun + SambSea", url: location.origin, description: "Public Unicity Sphere launchpad + NFT marketplace" }, network: SPHERE_NETWORKS.testnet2, permissions: ["identity:read", "balance:read", "tokens:read", "sign:request", "transfer:request", "mint:request", "payment:request", "nft:mint", "nft:transfer"], walletUrl: "https://sphere.unicity.network", timeout: 12e4, intentTimeout: 12e4 });
     client = r.client;
     identity = r.connection.identity;
-    $("who").textContent = "Connected: " + (identity.nametag ? "@" + identity.nametag : identity.directAddress || identity.chainPubkey);
+    const who = identity.nametag ? "@" + identity.nametag : identity.directAddress || identity.chainPubkey || "connected";
+    $("who").textContent = "Connected: " + who;
+    $("who2").textContent = "Connected: " + who;
+    $("whoChip").textContent = who;
     log("Connected testnet2 via " + r.transport);
   }
   var friendly = (e) => {
     const m = String(e && e.message || e);
-    if (/popup|blocked/i.test(m)) return "Sphere popup was blocked \u2014 allow pop-ups for this site, or tap Open inside Sphere above. Nothing was sent.";
+    if (/popup|blocked/i.test(m)) return "Sphere popup was blocked \u2014 allow pop-ups for this site, or tap Open inside Sphere. Nothing was sent.";
     if (/timeout/i.test(m)) return "Sphere approval timed out \u2014 tap again and approve in the Sphere tab. Nothing was sent.";
     if ((e && e.code) === -32601 || m.includes("-32601") || /not implemented|method not found/i.test(m)) return "Sphere wallet does not implement send_nft yet (-32601) \u2014 NFT settlement pending: use Make offer/payment request, seller transfers when supported. Nothing was sent.";
     return m;
   };
   async function intent(a, p) {
+    step(1);
     log("Wallet approval requested: " + a + (inIframe ? "" : " \u2014 Sphere tab opening, approve there"));
     if (!inIframe || !client) await connect();
+    step(2);
     const r = await client.intent(a, p);
+    step(3);
     log(a + " result: " + JSON.stringify(r));
     return r;
   }
-  $("connect").onclick = () => connect().catch((e) => log("Connect error: " + friendly(e)));
-  $("sign").onclick = () => intent("sign_message", { message: "SambFun/SambSea public testnet2 session " + (/* @__PURE__ */ new Date()).toISOString() }).catch((e) => log("Sign: " + friendly(e)));
-  $("launchBtn").onclick = async () => {
+  var guard = (fn) => async () => {
+    try {
+      await fn();
+    } catch (e) {
+      step(0);
+      log("Error: " + friendly(e));
+    }
+  };
+  $("connect").onclick = guard(connect);
+  $("whoChip").onclick = () => {
+    if (!identity) guard(connect)();
+    else switchTab("portfolio");
+  };
+  $("sign").onclick = guard(() => intent("sign_message", { message: "SambFun/SambSea public testnet2 session " + (/* @__PURE__ */ new Date()).toISOString() }));
+  $("launchBtn").onclick = guard(async () => {
     if (!$("lname").value.trim() || !$("lsym").value.trim()) return log("Enter token name + symbol");
-    try {
-      await intent("sign_message", { message: "Launch " + $("lname").value + " (" + $("lsym").value + ") on SambFun testnet2" });
-      log("Launch signed by your wallet \u2714");
-    } catch (e) {
-      log("Launch: " + friendly(e));
-    }
+    await intent("sign_message", { message: "Launch " + $("lname").value + " (" + $("lsym").value + ") on SambFun testnet2" });
+    log("Launch signed by your wallet \u2714");
+    closeModals();
+  });
+  $("modeBuy").onclick = () => {
+    mode = "buy";
+    $("amt").value = 1;
+    render();
   };
-  $("buy").onclick = async () => {
-    const uct = parseFloat($("amt").value);
-    if (!isFinite(uct) || uct <= 0) return log("Enter UCT amount > 0");
-    try {
-      await intent("sign_message", { message: `Buy SAMB with ${uct} UCT on SambFun curve (testnet2)` });
-      const q = launch.buy(uct);
+  $("modeSell").onclick = () => {
+    mode = "sell";
+    $("amt").value = myTokens / 2 || 0;
+    render();
+  };
+  $("amt").oninput = estimate;
+  $("trade").onclick = guard(async () => {
+    const a = parseFloat($("amt").value);
+    if (!isFinite(a) || a <= 0) return log("Enter amount > 0");
+    if (mode === "buy") {
+      await intent("sign_message", { message: `Buy SAMB with ${a} UCT on SambFun curve (testnet2)` });
+      const q = launch.buy(a);
       myTokens += q.tokens;
-      render();
-      log("Curve buy recorded: " + q.tokens.toLocaleString() + " SAMB");
-    } catch (e) {
-      log("Buy: " + friendly(e));
+      log("Curve buy recorded: " + fmt(q.tokens) + " SAMB");
+    } else {
+      if (a > myTokens) return log("Sell amount exceeds your curve balance");
+      await intent("sign_message", { message: `Sell ${a} SAMB on SambFun curve (testnet2)` });
+      const q = launch.sell(a);
+      myTokens -= a;
+      log("Curve sell: " + fmt(q.uct) + " UCT");
     }
-  };
-  $("sell").onclick = async () => {
-    const t = myTokens / 2;
-    if (!t) return log("Nothing to sell");
-    try {
-      await intent("sign_message", { message: `Sell ${t} SAMB on SambFun curve (testnet2)` });
-      const q = launch.sell(t);
-      myTokens -= t;
-      render();
-      log("Curve sell: " + q.uct + " UCT");
-    } catch (e) {
-      log("Sell: " + friendly(e));
-    }
-  };
-  $("mintNft").onclick = () => {
+    render();
+  });
+  $("mintNft").onclick = guard(async () => {
     if (!$("nftName").value.trim()) return log("Enter NFT name");
-    return intent("mint_nft", { content: { kind: "metadata", name: $("nftName").value, description: "Minted via SambSea on Unicity Sphere testnet2", image: null, animation_url: null, external_url: location.href, attributes: [{ trait_type: "Marketplace", value: "SambSea" }], collection: "SambSea Genesis", collection_id: null }, sign: true }).catch((e) => log("Mint NFT: " + friendly(e) + " (code " + (e.code || "") + ")"));
-  };
-  $("listNft").onclick = () => {
+    await intent("mint_nft", { content: { kind: "metadata", name: $("nftName").value, description: "Minted via SambSea on Unicity Sphere testnet2", image: null, animation_url: null, external_url: location.href, attributes: [{ trait_type: "Marketplace", value: "SambSea" }], collection: "SambSea Genesis", collection_id: null }, sign: true });
+    log("Mint submitted \u2714 Indexing may take a moment.");
+    closeModals();
+  });
+  $("listNft").onclick = guard(async () => {
     if (!$("nftId").value.trim()) return log("Enter NFT tokenId to list");
     if (!(parseFloat($("nftPrice").value) > 0)) return log("Enter list price > 0 UCT");
-    return intent("sign_message", { message: "List NFT " + $("nftId").value + " for " + $("nftPrice").value + " UCT on SambSea testnet2" }).then(() => log("Listing signed \u2714 (signed intent; market post needs market module)")).catch((e) => log("List: " + friendly(e)));
-  };
-  $("offer").onclick = () => {
+    await intent("sign_message", { message: "List NFT " + $("nftId").value + " for " + $("nftPrice").value + " UCT on SambSea testnet2" });
+    log("Listing signed \u2714 (signed intent; market post needs market module)");
+  });
+  $("offer").onclick = guard(async () => {
     if (!$("seller").value.trim()) return log("Enter seller @nametag");
     if (!(parseFloat($("nftPrice").value) > 0)) return log("Enter price > 0");
-    return intent("payment_request", { to: $("seller").value, amount: String(Math.round(parseFloat($("nftPrice").value) * 1e18)), coinId: "f581d30f593e4b369d684a4563b5246f07b1d265f7178a2c0a82b81f39c24dc0", message: "SambSea offer for NFT " + $("nftId").value }).catch((e) => log("Offer: " + friendly(e)));
-  };
-  var buyBtn = $("buyNft");
-  if (buyBtn) buyBtn.onclick = () => {
+    await intent("payment_request", { to: $("seller").value, amount: String(Math.round(parseFloat($("nftPrice").value) * 1e18)), coinId: "f581d30f593e4b369d684a4563b5246f07b1d265f7178a2c0a82b81f39c24dc0", message: "SambSea offer for NFT " + $("nftId").value });
+  });
+  $("buyNft").onclick = guard(async () => {
     if (!$("nftId").value.trim()) return log("Enter NFT tokenId to buy");
     if (!$("seller").value.trim()) return log("Enter seller @nametag");
-    return intent("send_nft", { tokenId: $("nftId").value.trim(), to: $("seller").value.trim() }).then(() => log("send_nft accepted \u2714")).catch((e) => log("Buy NFT: " + friendly(e)));
-  };
-  render();
-  var os = $("openSphere");
-  if (os) {
-    if (inIframe) os.style.display = "none";
-    else os.href = "https://sphere.unicity.network/agents/custom?url=" + encodeURIComponent(location.href);
+    await intent("send_nft", { tokenId: $("nftId").value.trim(), to: $("seller").value.trim() });
+    log("send_nft accepted \u2714");
+  });
+  function switchTab(name) {
+    document.querySelectorAll("nav.tabs button").forEach((b) => b.setAttribute("aria-selected", b.dataset.tab === name));
+    ["launchpad", "nfts", "portfolio"].forEach((t) => $("tab-" + t).hidden = t !== name);
   }
-  log(inIframe ? "Running inside Sphere iframe \u2014 approvals appear in Sphere." : "Standalone mode \u2014 each action opens the Sphere tab for approval. Or tap Open inside Sphere (recommended).");
+  document.querySelectorAll("nav.tabs button").forEach((b) => b.onclick = () => switchTab(b.dataset.tab));
+  var open = (id) => $(id).classList.add("open");
+  function closeModals() {
+    document.querySelectorAll(".modal").forEach((m) => m.classList.remove("open"));
+  }
+  $("openLaunch").onclick = () => open("launchModal");
+  $("openMint").onclick = $("openMint2").onclick = () => open("mintModal");
+  document.querySelectorAll("[data-close]").forEach((b) => b.onclick = closeModals);
+  document.querySelectorAll(".modal").forEach((m) => m.addEventListener("click", (e) => {
+    if (e.target === m) closeModals();
+  }));
+  document.querySelectorAll("[data-sheet]").forEach((b) => b.onclick = () => {
+    $("sheetTitle").textContent = { buy: "Buy NFT \u2014 checkout", offer: "Make offer", list: "List / Transfer NFT" }[b.dataset.sheet];
+    if (b.dataset.sheet !== "list") $("nftId").value = GENESIS;
+    open("nftSheet");
+  });
+  $("dismissBanner").onclick = () => $("nftBanner").hidden = true;
+  var copy = async (t, label) => {
+    try {
+      await navigator.clipboard.writeText(t);
+      log(label + " copied \u2714");
+    } catch (e) {
+      log(label + ": " + t);
+    }
+  };
+  $("copyGenesis").onclick = () => copy(GENESIS, "Genesis NFT ID");
+  $("copyWho").onclick = () => copy(identity ? identity.nametag ? "@" + identity.nametag : identity.directAddress || identity.chainPubkey || "" : "not connected", "Wallet id");
+  var os = $("openSphere");
+  if (inIframe) os.style.display = "none";
+  else os.href = "https://sphere.unicity.network/agents/custom?url=" + encodeURIComponent(location.href);
+  render();
+  step(0);
+  log(inIframe ? "Running inside Sphere iframe \u2014 approvals appear in Sphere." : "Standalone mode \u2014 each action opens a fresh Sphere tab for approval. Or tap Open inside Sphere (recommended).");
 })();

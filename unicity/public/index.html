@@ -1,25 +1,109 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>SambFun + SambSea — Unicity Sphere</title><style>
-*{box-sizing:border-box}html,body{overflow-x:clip;width:100%}body{font-family:system-ui;margin:0;background:#eaf7fd;color:#123344;min-width:0}header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:16px;background:#fff;width:100%}header>div{flex:1 1 260px;min-width:0}header>div:first-child{flex:0 0 auto}header h1{font-size:clamp(26px,4vw,38px);margin:.2em 0;overflow-wrap:break-word}header p{overflow-wrap:break-word}nav{flex:1 1 320px;min-width:0;max-width:100%;overflow-x:auto;white-space:nowrap;scrollbar-width:none}nav::-webkit-scrollbar{display:none}nav a{margin-right:14px;color:#123344}main{width:100%;max-width:1280px;margin:auto;padding:clamp(12px,2vw,20px);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}.card{background:#fff;border-radius:16px;padding:18px;box-shadow:0 2px 12px #0001;min-width:0;max-width:100%}.card p,.card h2{overflow-wrap:break-word}code{overflow-wrap:anywhere;word-break:break-all}button{background:#123344;color:#fff;border:0;border-radius:10px;padding:10px 14px;margin:4px;cursor:pointer;max-width:calc(100% - 8px);white-space:normal}input{padding:9px;border:1px solid #bfe9f5;border-radius:8px;margin:4px;width:min(220px,calc(100% - 8px));min-width:0;max-width:calc(100% - 8px)}input[type=number]{width:min(110px,calc(100% - 8px))}img{max-width:100%;height:auto}pre{white-space:pre-wrap;overflow-wrap:anywhere;overflow-x:auto;background:#123344;color:#bfe9f5;padding:12px;border-radius:12px;grid-column:1/-1;min-width:0;max-width:100%}@media(max-width:1100px){main{gap:14px}.card{padding:16px}}@media(max-width:960px){main{gap:12px}.card{padding:14px}header{padding:14px}}@media(max-width:720px){main{grid-template-columns:minmax(0,1fr);padding:12px}header{padding:12px}.card{padding:14px}input{width:calc(50% - 8px)}input[type=number]{width:min(110px,calc(50% - 8px))}}
+<title>SambFun + SambSea — Unicity Sphere testnet2</title><style>
+*{box-sizing:border-box}html,body{overflow-x:clip;width:100%}body{font-family:system-ui,-apple-system,sans-serif;margin:0;background:#eaf7fd;color:#123344;min-width:0;padding-bottom:24px}
+a{color:#0e7490}button{font:inherit;cursor:pointer;border-radius:10px;padding:10px 14px;margin:4px;max-width:calc(100% - 8px)}input{font:inherit;padding:10px;border:1px solid #bfe9f5;border-radius:8px;margin:4px;min-width:0;max-width:calc(100% - 8px)}
+.btn-primary{background:#e11d48;color:#fff;border:0;font-weight:700}.btn-dark{background:#123344;color:#fff;border:0}.btn-ghost{background:#fff;color:#123344;border:1px solid #9fd3e8}.btn-primary:disabled,.btn-dark:disabled{opacity:.45;cursor:not-allowed}
+header{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:10px 16px;background:#fff;box-shadow:0 2px 10px #0002;width:100%}
+.logo{font-size:30px}.brand{flex:1 1 200px;min-width:0}.brand h1{font-size:clamp(20px,3vw,28px);margin:0}.brand p{margin:2px 0;font-size:13px;color:#456}
+.pill{background:#fef3c7;color:#92400e;border:1px solid #f59e0b;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700;white-space:nowrap}
+#whoChip{background:#123344;color:#fff;border:0;border-radius:999px;max-width:46vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+nav.tabs{display:flex;gap:6px;justify-content:center;padding:10px;background:#dff3fc;position:sticky;top:64px;z-index:19}
+nav.tabs button{border:1px solid #9fd3e8;background:#fff;color:#123344;font-weight:600}nav.tabs button[aria-selected=true]{background:#123344;color:#fff}
+main{width:100%;max-width:1280px;margin:auto;padding:clamp(12px,2vw,20px)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+.card{background:#fff;border-radius:16px;padding:18px;box-shadow:0 2px 12px #0001;min-width:0;max-width:100%}.card h2{margin-top:0;overflow-wrap:break-word}
+.token-head{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}.price{font-size:22px;font-weight:800}
+.bar{height:12px;background:#e0f2fe;border-radius:999px;overflow:hidden;margin:8px 0}.bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,#0ea5e9,#e11d48);transition:width .3s}
+.seg{display:flex;background:#e0f2fe;border-radius:12px;padding:4px;margin:10px 0}.seg button{flex:1;border:0;background:transparent;margin:0;font-weight:700}.seg button[aria-pressed=true]{background:#fff;box-shadow:0 1px 6px #0002}
+.chips button{border:1px solid #9fd3e8;background:#f0f9ff;padding:6px 12px}
+.stepper{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0;font-size:13px}.stepper span{border:1px solid #cbd5e1;border-radius:999px;padding:4px 10px;color:#64748b}.stepper span.on{background:#123344;color:#fff;border-color:#123344}.stepper span.done{background:#dcfce7;color:#166534;border-color:#86efac}
+details{margin:10px 0;background:#f8fafc;border-radius:10px;padding:10px}
+.nft-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
+.nft-card{background:#fff;border-radius:16px;padding:14px;box-shadow:0 2px 12px #0001;min-width:0}
+.art{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:84px;background:linear-gradient(145deg,#bfe9f5,#fff1f2);border-radius:12px}
+.badge{display:inline-block;background:#dcfce7;color:#166534;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:700}
+code{overflow-wrap:anywhere;word-break:break-all;font-size:12px}
+.modal{position:fixed;inset:0;background:#0008;display:none;align-items:center;justify-content:center;z-index:40;padding:14px}.modal.open{display:flex}
+.sheet{background:#fff;border-radius:18px;padding:20px;width:min(520px,100%);max-height:90vh;overflow:auto}.sheet input{width:calc(100% - 8px)}
+.banner{background:#fffbeb;border:1px solid #f59e0b;border-radius:10px;padding:10px;margin:10px 0}
+footer{max-width:1280px;margin:8px auto;padding:16px;background:#fff;border-radius:16px;width:calc(100% - 24px)}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#123344;color:#bfe9f5;padding:12px;border-radius:12px;max-width:1280px;margin:12px auto;width:calc(100% - 24px);min-height:60px}
+[hidden]{display:none!important}
+@media(max-width:960px){.grid{gap:12px}.card{padding:14px}}
+@media(max-width:720px){.grid{grid-template-columns:minmax(0,1fr)}body{padding-bottom:76px}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;top:auto;z-index:30;padding:8px calc(8px + env(safe-area-inset-bottom));background:#fff;box-shadow:0 -2px 12px #0002}
+nav.tabs button{flex:1}.nft-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.art{font-size:56px}header{padding:8px 12px}}
 </style></head><body>
-<header><div style="font-size:42px">🦞🕶️</div><div><h1>SambFun + SambSea</h1><p>Public PumpFun-style launchpad + OpenSea-style NFT marketplace on <b>Unicity Sphere testnet2</b>. Anyone can connect Sphere web wallet and sign themselves — keys stay in your wallet.</p></div>
-<nav><a href="https://unicity.network/developers">Unicity Developers</a><a href="https://sphere.unicity.network">Sphere Wallet</a><a href="https://github.com/ShisAngMoeBie">GitHub</a><a href="https://x.com/ShisAngMoeBie">X</a><a href="https://t.me/aicryptoagents">Telegram</a></nav></header>
+<header><div class="logo">🦞🕶️</div><div class="brand"><h1>SambFun + SambSea</h1><p>PumpFun-style launchpad + OpenSea-style NFTs · keys stay in your Sphere wallet</p></div>
+<span class="pill">TESTNET2</span><button id="whoChip" title="Wallet">Not connected</button></header>
+<nav class="tabs" role="tablist">
+<button role="tab" data-tab="launchpad" aria-selected="true">🚀 Launchpad</button>
+<button role="tab" data-tab="nfts" aria-selected="false">🌊 NFTs</button>
+<button role="tab" data-tab="portfolio" aria-selected="false">👛 Portfolio</button></nav>
 <main>
-<section class="card"><h2>🔗 Sphere Wallet</h2><p id="who">Not connected</p><button id="connect">Connect Sphere Wallet</button><button id="sign">Sign session message</button> <a id="openSphere" href="https://sphere.unicity.network" style="display:inline-block;background:#0e7490;color:#fff;border-radius:10px;padding:10px 14px;margin:4px;text-decoration:none">Open inside Sphere (recommended)</a><p>Testnet2 only. No seed import. Every signature/payment is approved by you in Sphere.</p></section>
-<section class="card"><h2>🚀 SambFun — SAMB</h2><p>Price: <b id="price"></b><br><span id="progress"></span><br>Your curve balance: <b id="mine"></b></p>
-<input id="lname" value="Samb Lobster"><input id="lsym" value="SAMB"><button id="launchBtn">Launch (sign)</button><br>
-<input id="amt" type="number" value="1" step="0.1"> UCT <button id="buy">Buy curve</button><button id="sell">Sell half</button>
-<p>Bonding curve: constant-product, 30 virtual UCT, graduation at 85 real UCT.</p></section>
-<section class="card"><h2>🌊 SambSea — NFT Marketplace</h2><p>Genesis collection live on testnet2: Samb Lobster #1<br><code>a8706de47c050435bf1f3b728069c9bd22e6bbff8d759c89089e938e66d30f20</code></p>
-<input id="nftName" value="Samb Lobster #2"><button id="mintNft">Mint NFT (wallet approves)</button><br>
-<input id="nftId" placeholder="NFT tokenId"><input id="nftPrice" type="number" value="1"> UCT <button id="listNft">List (sign)</button><br>
-<input id="seller" placeholder="Seller @nametag"><button id="offer">Make offer / payment request</button> <button id="buyNft">Buy NFT (send_nft)</button>
-<p>Note: Sphere wallet may not yet implement send_nft (-32601) — if so the app says settlement pending and nothing is sent; buy then completes via payment request + seller transfer when supported. Newly minted NFTs may take a moment to index (coinless list lag).</p></section>
-<section class="card"><h2>Join me — referrals & channels</h2><p>
+<section id="tab-launchpad"><div class="grid">
+<div class="card"><div class="token-head"><div><h2 style="margin:0">🦞 Samb Lobster · SAMB</h2><div class="price" id="price" title=""></div><div id="progress"></div></div>
+<button class="btn-dark" id="openLaunch">+ Launch Coin</button></div>
+<div class="bar" aria-label="Graduation progress"><i id="barFill"></i></div>
+<p>Your curve balance: <b id="mine"></b></p>
+<div class="seg"><button id="modeBuy" aria-pressed="true">Buy</button><button id="modeSell" aria-pressed="false">Sell</button></div>
+<label><input id="amt" type="number" value="1" step="0.1" min="0" style="width:130px"> <span id="amtUnit">UCT</span></label>
+<div class="chips" id="chips"></div>
+<p id="estimate" aria-live="polite"></p>
+<button class="btn-primary" id="trade" style="width:calc(100% - 8px);padding:14px">Buy SAMB (Sphere sign)</button>
+<div class="stepper" id="stepper"><span data-s="1">1 Approve in Sphere</span><span data-s="2">2 Pending</span><span data-s="3">3 Confirmed</span></div>
+<details><summary>Curve details</summary><p>Constant-product bonding curve · 30 virtual UCT · graduation at 85 real UCT · raw price <span id="rawPrice"></span>. Testnet2 only, no real value promised.</p></details>
+</div>
+<div class="card"><h2>🔗 Sphere Wallet trust</h2><p id="who">Not connected</p>
+<button class="btn-primary" id="connect">Connect Sphere Wallet</button><button class="btn-ghost" id="sign">Sign session message</button>
+<a id="openSphere" href="https://sphere.unicity.network" style="display:inline-block;background:#0e7490;color:#fff;border-radius:10px;padding:10px 14px;margin:4px;text-decoration:none">Open inside Sphere (recommended)</a>
+<p>Standalone: each action opens a fresh Sphere tab — approve there. Inside Sphere: approvals appear in Sphere. No seed import, ever.</p>
+<p><a href="https://unicity.network/developers">Unicity Developers</a> · <a href="https://sphere.unicity.network">Sphere Wallet</a> · <a href="https://github.com/ShisAngMoeBie">GitHub</a></p></div>
+</div></section>
+
+<section id="tab-nfts" hidden>
+<div class="token-head" style="margin-bottom:12px"><h2 style="margin:0">🌊 SambSea — NFT Marketplace</h2><button class="btn-primary" id="openMint">+ Mint</button></div>
+<div class="nft-grid">
+<article class="nft-card"><div class="art">🦞</div><h3>Samb Lobster #1</h3><span class="badge">Genesis · Live testnet2</span>
+<p><code id="genesisIdShort">a8706de…d759c89</code> <button class="btn-ghost" id="copyGenesis">Copy ID</button></p>
+<button class="btn-primary" data-sheet="buy">Buy</button><button class="btn-ghost" data-sheet="offer">Make Offer</button></article>
+<article class="nft-card"><div class="art">🕶️</div><h3>Your SambSea mint</h3><span class="badge">Owned after mint</span>
+<p>Mint yours, then list it from here. Newly minted NFTs may take a moment to index.</p>
+<button class="btn-dark" id="openMint2">Mint NFT</button><button class="btn-ghost" data-sheet="list">List / Transfer</button></article>
+</div></section>
+
+<section id="tab-portfolio" hidden><div class="grid">
+<div class="card"><h2>👛 Portfolio</h2><p id="who2">Not connected</p><p>Curve balance: <b id="mine2"></b></p>
+<p>Testnet2 assets live in your Sphere wallet — this page never holds keys or seeds.</p>
+<button class="btn-ghost" id="copyWho">Copy wallet id</button></div>
+<div class="card"><h2>ℹ️ Honest caveats</h2><p>Testnet2 only. Curve trades are signed intents recorded after your Sphere approval. NFT <code>send_nft</code> may return -32601 until Sphere implements it — then settlement is payment request + seller transfer, and nothing is sent.</p></div>
+</div></section>
+</main>
+<pre id="log" aria-live="polite"></pre>
+<footer><h2 style="margin-top:0">Join me — referrals &amp; channels</h2><p>
 muse.ai code <b>4FYQ09</b> · <a href="https://muse.ai">muse.ai</a><br>
 Orbinum <a href="https://app.orbinum.network/community?ref=ORB-LX55UZ">ORB-LX55UZ</a> ·
 Ammora <a href="https://ammora.org/waitlist?ref=2li1au">2li1au</a> ·
 GAMA <a href="https://launch.gamatiles.com/firing?ref=samb">samb</a><br>
 <a href="https://shisangmoebie.github.io">Website</a> · <a href="https://github.com/ShisAngMoeBie">GitHub</a> · <a href="https://x.com/ShisAngMoeBie">X @ShisAngMoeBie</a> · <a href="https://t.me/aicryptoagents">Telegram @aicryptoagents</a></p>
-<p>🩵 Origami mascot + red lobster + sunglasses — muse.ai / AI CRYPTO AGENTS</p></section>
-<pre id="log"></pre></main><script src="app.bundle.js"></script></body></html>
+<p>🩵 Origami mascot + red lobster + sunglasses — muse.ai / AI CRYPTO AGENTS</p></footer>
+
+<div class="modal" id="launchModal" role="dialog" aria-modal="true"><div class="sheet"><h2>🚀 Launch Coin</h2>
+<label>Token name<input id="lname" value="Samb Lobster"></label><label>Symbol<input id="lsym" value="SAMB"></label>
+<button class="btn-primary" id="launchBtn">Launch (sign)</button><button class="btn-ghost" data-close>Close</button></div></div>
+
+<div class="modal" id="mintModal" role="dialog" aria-modal="true"><div class="sheet"><h2>🌊 Mint NFT</h2>
+<label>NFT name<input id="nftName" value="Samb Lobster #2"></label>
+<p>Wallet approves in Sphere. After mint: indexing may take a moment.</p>
+<button class="btn-primary" id="mintNft">Mint NFT (wallet approves)</button><button class="btn-ghost" data-close>Close</button></div></div>
+
+<div class="modal" id="nftSheet" role="dialog" aria-modal="true"><div class="sheet"><h2 id="sheetTitle">NFT checkout</h2>
+<div class="banner" id="nftBanner">Sphere may not implement <code>send_nft</code> yet (-32601): if so, nothing is sent and settlement completes via payment request + seller transfer when supported. Indexing lag possible. <button class="btn-ghost" id="dismissBanner">Dismiss</button></div>
+<label>NFT tokenId<input id="nftId" placeholder="NFT tokenId"></label>
+<label>Price (UCT)<input id="nftPrice" type="number" value="1" min="0"></label>
+<label>Seller / recipient @nametag<input id="seller" placeholder="Seller @nametag"></label>
+<button class="btn-primary" id="buyNft">Buy NFT (send_nft)</button>
+<button class="btn-dark" id="offer">Make offer / payment request</button>
+<button class="btn-ghost" id="listNft">List (sign)</button>
+<button class="btn-ghost" data-close>Close</button></div></div>
+<script src="app.bundle.js"></script></body></html>
