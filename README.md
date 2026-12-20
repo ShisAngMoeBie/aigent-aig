@@ -27,3 +27,6 @@ Contracts: `contracts/AiGent.sol` · Scripts: `scripts/` (deploy, sniper, bridge
 - Website: https://shisangmoebie.github.io · GitHub: https://github.com/ShisAngMoeBie · X: https://x.com/ShisAngMoeBie · Telegram: https://t.me/aicryptoagents
 
 Testnet only. No mainnet, no real value.
+
+<!-- referral: muse.ai:4FYQ09; unicity-spherequests:SG2O70GM -->
+<sub>muse.ai invite [4FYQ09](https://muse.ai) · Unicity SphereQuests invite [SG2O70GM](https://sphere.unicity.network) (@sol)</sub>
