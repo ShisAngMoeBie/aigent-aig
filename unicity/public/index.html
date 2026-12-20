@@ -67,7 +67,7 @@ nav.tabs button{flex:1}.nft-grid{grid-template-columns:repeat(2,minmax(0,1fr));g
 <div class="nft-grid">
 <article class="nft-card"><div class="art">🦞</div><h3>Samb Lobster #1</h3><span class="badge">Genesis · Live testnet2</span>
 <p><code id="genesisIdShort">a8706de…d759c89</code> <button class="btn-ghost" id="copyGenesis">Copy ID</button></p>
-<button class="btn-primary" data-sheet="buy">Buy</button><button class="btn-ghost" data-sheet="offer">Make Offer</button></article>
+<button class="btn-primary" data-sheet="buy" disabled title="NFT buy settlement pending: Sphere send_nft returns -32601">Buy — settlement pending</button><button class="btn-ghost" data-sheet="offer">Make Offer</button></article>
 <article class="nft-card"><div class="art">🕶️</div><h3>Your SambSea mint</h3><span class="badge">Owned after mint</span>
 <p>Mint yours, then list it from here. Newly minted NFTs may take a moment to index.</p>
 <button class="btn-dark" id="openMint2">Mint NFT</button><button class="btn-ghost" data-sheet="list">List / Transfer</button></article>
@@ -77,7 +77,7 @@ nav.tabs button{flex:1}.nft-grid{grid-template-columns:repeat(2,minmax(0,1fr));g
 <div class="card"><h2>👛 Portfolio</h2><p id="who2">Not connected</p><p>Curve balance: <b id="mine2"></b></p>
 <p>Testnet2 assets live in your Sphere wallet — this page never holds keys or seeds.</p>
 <button class="btn-ghost" id="copyWho">Copy wallet id</button></div>
-<div class="card"><h2>ℹ️ Honest caveats</h2><p>Testnet2 only. Curve trades are signed intents recorded after your Sphere approval. NFT <code>send_nft</code> may return -32601 until Sphere implements it — then settlement is payment request + seller transfer, and nothing is sent.</p></div>
+<div class="card"><h2>ℹ️ Honest caveats</h2><p>Testnet2 only. Curve trades are signed intents only — no UCT moves and no token settlement is claimed. NFT Buy is disabled because Sphere <code>send_nft</code> returns -32601 (not implemented) — it cannot settle yet. Make offer / payment request remains available.</p></div>
 </div></section>
 </main>
 <pre id="log" aria-live="polite"></pre>
@@ -99,11 +99,11 @@ GAMA <a href="https://launch.gamatiles.com/firing?ref=samb">samb</a><br>
 <button class="btn-primary" id="mintNft">Mint NFT (wallet approves)</button><button class="btn-ghost" data-close>Close</button></div></div>
 
 <div class="modal" id="nftSheet" role="dialog" aria-modal="true"><div class="sheet"><h2 id="sheetTitle">NFT checkout</h2>
-<div class="banner" id="nftBanner">Sphere may not implement <code>send_nft</code> yet (-32601): if so, nothing is sent and settlement completes via payment request + seller transfer when supported. Indexing lag possible. <button class="btn-ghost" id="dismissBanner">Dismiss</button></div>
+<div class="banner" id="nftBanner">⛔ NFT Buy is disabled: Sphere wallet answers <code>send_nft</code> with -32601 (not implemented), so a buy cannot settle yet and nothing will be sent. Use Make offer / payment request instead; seller transfer only when Sphere supports it. Indexing lag possible. <button class="btn-ghost" id="dismissBanner">Dismiss</button></div>
 <label>NFT tokenId<input id="nftId" placeholder="NFT tokenId"></label>
 <label>Price (UCT)<input id="nftPrice" type="number" value="1" min="0"></label>
 <label>Seller / recipient @nametag<input id="seller" placeholder="Seller @nametag"></label>
-<button class="btn-primary" id="buyNft">Buy NFT (send_nft)</button>
+<button class="btn-primary" id="buyNft" disabled title="Disabled: Sphere send_nft returns -32601, this buy cannot settle yet">Buy NFT — disabled (settlement pending)</button>
 <button class="btn-dark" id="offer">Make offer / payment request</button>
 <button class="btn-ghost" id="listNft">List (sign)</button>
 <button class="btn-ghost" data-close>Close</button></div></div>

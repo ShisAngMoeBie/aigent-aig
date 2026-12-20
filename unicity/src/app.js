@@ -33,7 +33,7 @@ function estimate(){const a=parseFloat($('amt').value);const el=$('estimate');
     :'Est. out: ~'+fmt(launch.quoteSell(a).uct)+' UCT'}catch(e){el.textContent='Estimate unavailable: '+e.message}}
 async function connect(){
   log(inIframe?'Connecting via Sphere iframe…':'Opening Sphere wallet tab… approve there, then approve the action in that same tab');
-  const r=await autoConnect({dapp:{name:'SambFun + SambSea',url:location.origin,description:'Public Unicity Sphere launchpad + NFT marketplace'},network:SPHERE_NETWORKS.testnet2,permissions:['identity:read','balance:read','tokens:read','sign:request','transfer:request','mint:request','payment:request','nft:mint','nft:transfer'],walletUrl:'https://sphere.unicity.network',timeout:120000,intentTimeout:120000});
+  const r=await autoConnect({dapp:{name:'SambFun + SambSea',url:location.origin,description:'Public Unicity Sphere launchpad + NFT marketplace'},network:SPHERE_NETWORKS.testnet2,permissions:['identity:read','balance:read','tokens:read','sign:request','transfer:request','mint:request','payment:request','nft:mint'],walletUrl:'https://sphere.unicity.network',timeout:120000,intentTimeout:120000});
   client=r.client;identity=r.connection.identity;
   const who=identity.nametag?'@'+identity.nametag:(identity.directAddress||identity.chainPubkey||'connected');
   $('who').textContent='Connected: '+who;$('who2').textContent='Connected: '+who;$('whoChip').textContent=who;
@@ -79,9 +79,10 @@ $('listNft').onclick=guard(async()=>{if(!$('nftId').value.trim())return log('Ent
 $('offer').onclick=guard(async()=>{if(!$('seller').value.trim())return log('Enter seller @nametag');
   if(!(parseFloat($('nftPrice').value)>0))return log('Enter price > 0');
   await intent('payment_request',{to:$('seller').value,amount:String(Math.round(parseFloat($('nftPrice').value)*1e18)),coinId:'f581d30f593e4b369d684a4563b5246f07b1d265f7178a2c0a82b81f39c24dc0',message:'SambSea offer for NFT '+$('nftId').value})});
-$('buyNft').onclick=guard(async()=>{if(!$('nftId').value.trim())return log('Enter NFT tokenId to buy');
-  if(!$('seller').value.trim())return log('Enter seller @nametag');
-  await intent('send_nft',{tokenId:$('nftId').value.trim(),to:$('seller').value.trim()});log('send_nft accepted ✔')});
+// GATED 2026-12-20: official Sphere docs/example confirm send_nft is declared
+// but the Sphere wallet answers -32601, so NFT buy cannot settle. Keep disabled.
+$('buyNft').disabled=true;
+$('buyNft').onclick=()=>log('NFT Buy disabled — settlement pending: Sphere send_nft returns -32601. Nothing was sent. Use Make offer / payment request.');
 // Tabs / modals / sheets
 function switchTab(name){document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===name));
   ['launchpad','nfts','portfolio'].forEach(t=>$('tab-'+t).hidden=t!==name)}
@@ -93,7 +94,7 @@ $('openMint').onclick=$('openMint2').onclick=()=>open('mintModal');
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=closeModals);
 document.querySelectorAll('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)closeModals()}));
 document.querySelectorAll('[data-sheet]').forEach(b=>b.onclick=()=>{
-  $('sheetTitle').textContent={buy:'Buy NFT — checkout',offer:'Make offer',list:'List / Transfer NFT'}[b.dataset.sheet];
+  $('sheetTitle').textContent={buy:'Buy NFT — settlement pending (disabled)',offer:'Make offer',list:'List / Transfer NFT'}[b.dataset.sheet];
   if(b.dataset.sheet!=='list')$('nftId').value=GENESIS;open('nftSheet')});
 $('dismissBanner').onclick=()=>$('nftBanner').hidden=true;
 const copy=async(t,label)=>{try{await navigator.clipboard.writeText(t);log(label+' copied ✔')}catch(e){log(label+': '+t)}};
