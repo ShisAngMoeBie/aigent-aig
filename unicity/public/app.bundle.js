@@ -1112,6 +1112,13 @@
   // src/app.js
   var client = null;
   var identity = null;
+  var inIframe = (() => {
+    try {
+      return window.parent !== window;
+    } catch (e) {
+      return true;
+    }
+  })();
   var $ = (id) => document.getElementById(id);
   var log = (m) => {
     $("log").textContent += m + "\n";
@@ -1124,20 +1131,23 @@
     $("mine").textContent = myTokens.toLocaleString() + " SAMB";
   }
   async function connect() {
-    const r = await autoConnect({ dapp: { name: "SambFun + SambSea", url: location.origin, description: "Public Unicity Sphere launchpad + NFT marketplace" }, network: SPHERE_NETWORKS.testnet2, permissions: ["identity:read", "balance:read", "tokens:read", "sign:request", "transfer:request", "mint:request", "payment:request", "nft:mint", "nft:transfer"], walletUrl: "https://sphere.unicity.network" });
+    log(inIframe ? "Connecting via Sphere iframe\u2026" : "Opening Sphere wallet tab\u2026 approve there, then approve the action in that same tab");
+    const r = await autoConnect({ dapp: { name: "SambFun + SambSea", url: location.origin, description: "Public Unicity Sphere launchpad + NFT marketplace" }, network: SPHERE_NETWORKS.testnet2, permissions: ["identity:read", "balance:read", "tokens:read", "sign:request", "transfer:request", "mint:request", "payment:request", "nft:mint", "nft:transfer"], walletUrl: "https://sphere.unicity.network", timeout: 12e4, intentTimeout: 12e4 });
     client = r.client;
     identity = r.connection.identity;
     $("who").textContent = "Connected: " + (identity.nametag ? "@" + identity.nametag : identity.directAddress || identity.chainPubkey);
-    log("Connected testnet2");
+    log("Connected testnet2 via " + r.transport);
   }
   var friendly = (e) => {
     const m = String(e && e.message || e);
+    if (/popup|blocked/i.test(m)) return "Sphere popup was blocked \u2014 allow pop-ups for this site, or tap Open inside Sphere above. Nothing was sent.";
+    if (/timeout/i.test(m)) return "Sphere approval timed out \u2014 tap again and approve in the Sphere tab. Nothing was sent.";
     if ((e && e.code) === -32601 || m.includes("-32601") || /not implemented|method not found/i.test(m)) return "Sphere wallet does not implement send_nft yet (-32601) \u2014 NFT settlement pending: use Make offer/payment request, seller transfers when supported. Nothing was sent.";
     return m;
   };
   async function intent(a, p) {
-    if (!client) await connect();
-    log("Wallet approval requested: " + a);
+    log("Wallet approval requested: " + a + (inIframe ? "" : " \u2014 Sphere tab opening, approve there"));
+    if (!inIframe || !client) await connect();
     const r = await client.intent(a, p);
     log(a + " result: " + JSON.stringify(r));
     return r;
@@ -1200,4 +1210,10 @@
     return intent("send_nft", { tokenId: $("nftId").value.trim(), to: $("seller").value.trim() }).then(() => log("send_nft accepted \u2714")).catch((e) => log("Buy NFT: " + friendly(e)));
   };
   render();
+  var os = $("openSphere");
+  if (os) {
+    if (inIframe) os.style.display = "none";
+    else os.href = "https://sphere.unicity.network/agents/custom?url=" + encodeURIComponent(location.href);
+  }
+  log(inIframe ? "Running inside Sphere iframe \u2014 approvals appear in Sphere." : "Standalone mode \u2014 each action opens the Sphere tab for approval. Or tap Open inside Sphere (recommended).");
 })();
