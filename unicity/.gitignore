@@ -1,0 +1,6 @@
+wallet-data/
+node_modules/
+.env.local
+.env*
+*.key
+*.pem

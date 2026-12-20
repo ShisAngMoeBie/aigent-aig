@@ -1080,6 +1080,7 @@
       return (this.virtualUct + this.realUct) / this.vToken;
     }
     quoteBuy(uct) {
+      if (!isFinite(uct) || uct <= 0) throw Error("buy amount must be > 0 UCT");
       const k = (this.virtualUct + this.realUct) * this.vToken;
       const out = this.vToken - k / (this.virtualUct + this.realUct + uct);
       return { tokens: out, priceAfter: (this.virtualUct + this.realUct + uct) / (this.vToken - out) };
@@ -1093,6 +1094,8 @@
       return { ...q, graduated: this.graduated, progress: Math.min(100, this.realUct / this.graduationUct * 100) };
     }
     quoteSell(tokens) {
+      if (!isFinite(tokens) || tokens <= 0) throw Error("sell amount must be > 0");
+      if (tokens > this.sold) throw Error("sell exceeds curve balance");
       const k = (this.virtualUct + this.realUct) * this.vToken;
       const uct = this.virtualUct + this.realUct - k / (this.vToken + tokens);
       if (uct > this.realUct) throw Error("insufficient real reserve");
@@ -1127,6 +1130,11 @@
     $("who").textContent = "Connected: " + (identity.nametag ? "@" + identity.nametag : identity.directAddress || identity.chainPubkey);
     log("Connected testnet2");
   }
+  var friendly = (e) => {
+    const m = String(e && e.message || e);
+    if ((e && e.code) === -32601 || m.includes("-32601") || /not implemented|method not found/i.test(m)) return "Sphere wallet does not implement send_nft yet (-32601) \u2014 NFT settlement pending: use Make offer/payment request, seller transfers when supported. Nothing was sent.";
+    return m;
+  };
   async function intent(a, p) {
     if (!client) await connect();
     log("Wallet approval requested: " + a);
@@ -1134,18 +1142,20 @@
     log(a + " result: " + JSON.stringify(r));
     return r;
   }
-  $("connect").onclick = () => connect().catch((e) => log("Connect error: " + e.message));
-  $("sign").onclick = () => intent("sign_message", { message: "SambFun/SambSea public testnet2 session " + (/* @__PURE__ */ new Date()).toISOString() }).catch((e) => log("Sign: " + e.message));
+  $("connect").onclick = () => connect().catch((e) => log("Connect error: " + friendly(e)));
+  $("sign").onclick = () => intent("sign_message", { message: "SambFun/SambSea public testnet2 session " + (/* @__PURE__ */ new Date()).toISOString() }).catch((e) => log("Sign: " + friendly(e)));
   $("launchBtn").onclick = async () => {
+    if (!$("lname").value.trim() || !$("lsym").value.trim()) return log("Enter token name + symbol");
     try {
       await intent("sign_message", { message: "Launch " + $("lname").value + " (" + $("lsym").value + ") on SambFun testnet2" });
       log("Launch signed by your wallet \u2714");
     } catch (e) {
-      log("Launch: " + e.message);
+      log("Launch: " + friendly(e));
     }
   };
   $("buy").onclick = async () => {
     const uct = parseFloat($("amt").value);
+    if (!isFinite(uct) || uct <= 0) return log("Enter UCT amount > 0");
     try {
       await intent("sign_message", { message: `Buy SAMB with ${uct} UCT on SambFun curve (testnet2)` });
       const q = launch.buy(uct);
@@ -1153,7 +1163,7 @@
       render();
       log("Curve buy recorded: " + q.tokens.toLocaleString() + " SAMB");
     } catch (e) {
-      log("Buy: " + e.message);
+      log("Buy: " + friendly(e));
     }
   };
   $("sell").onclick = async () => {
@@ -1166,11 +1176,28 @@
       render();
       log("Curve sell: " + q.uct + " UCT");
     } catch (e) {
-      log("Sell: " + e.message);
+      log("Sell: " + friendly(e));
     }
   };
-  $("mintNft").onclick = () => intent("mint_nft", { content: { kind: "metadata", name: $("nftName").value, description: "Minted via SambSea on Unicity Sphere testnet2", image: null, animation_url: null, external_url: location.href, attributes: [{ trait_type: "Marketplace", value: "SambSea" }], collection: "SambSea Genesis", collection_id: null }, sign: true }).catch((e) => log("Mint NFT: " + e.message + " (code " + (e.code || "") + ")"));
-  $("listNft").onclick = () => intent("sign_message", { message: "List NFT " + $("nftId").value + " for " + $("nftPrice").value + " UCT on SambSea testnet2" }).then(() => log("Listing signed \u2714")).catch((e) => log("List: " + e.message));
-  $("offer").onclick = () => intent("payment_request", { to: $("seller").value, amount: String(Math.round(parseFloat($("nftPrice").value) * 1e18)), coinId: "f581d30f593e4b369d684a4563b5246f07b1d265f7178a2c0a82b81f39c24dc0", message: "SambSea offer for NFT " + $("nftId").value }).catch((e) => log("Offer: " + e.message));
+  $("mintNft").onclick = () => {
+    if (!$("nftName").value.trim()) return log("Enter NFT name");
+    return intent("mint_nft", { content: { kind: "metadata", name: $("nftName").value, description: "Minted via SambSea on Unicity Sphere testnet2", image: null, animation_url: null, external_url: location.href, attributes: [{ trait_type: "Marketplace", value: "SambSea" }], collection: "SambSea Genesis", collection_id: null }, sign: true }).catch((e) => log("Mint NFT: " + friendly(e) + " (code " + (e.code || "") + ")"));
+  };
+  $("listNft").onclick = () => {
+    if (!$("nftId").value.trim()) return log("Enter NFT tokenId to list");
+    if (!(parseFloat($("nftPrice").value) > 0)) return log("Enter list price > 0 UCT");
+    return intent("sign_message", { message: "List NFT " + $("nftId").value + " for " + $("nftPrice").value + " UCT on SambSea testnet2" }).then(() => log("Listing signed \u2714 (signed intent; market post needs market module)")).catch((e) => log("List: " + friendly(e)));
+  };
+  $("offer").onclick = () => {
+    if (!$("seller").value.trim()) return log("Enter seller @nametag");
+    if (!(parseFloat($("nftPrice").value) > 0)) return log("Enter price > 0");
+    return intent("payment_request", { to: $("seller").value, amount: String(Math.round(parseFloat($("nftPrice").value) * 1e18)), coinId: "f581d30f593e4b369d684a4563b5246f07b1d265f7178a2c0a82b81f39c24dc0", message: "SambSea offer for NFT " + $("nftId").value }).catch((e) => log("Offer: " + friendly(e)));
+  };
+  var buyBtn = $("buyNft");
+  if (buyBtn) buyBtn.onclick = () => {
+    if (!$("nftId").value.trim()) return log("Enter NFT tokenId to buy");
+    if (!$("seller").value.trim()) return log("Enter seller @nametag");
+    return intent("send_nft", { tokenId: $("nftId").value.trim(), to: $("seller").value.trim() }).then(() => log("send_nft accepted \u2714")).catch((e) => log("Buy NFT: " + friendly(e)));
+  };
   render();
 })();

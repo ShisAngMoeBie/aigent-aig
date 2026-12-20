@@ -1,0 +1,23 @@
+import {Sphere,TokenRegistry,getCoinIdBySymbol,verifySignedMessage} from '@unicitylabs/sphere-sdk';
+import {createNodeProviders,createWalletApiProviders} from '@unicitylabs/sphere-sdk/impl/nodejs';
+import {Launch} from './src/curve.mjs';
+import fs from 'node:fs';
+const NETWORK='testnet2';
+try{for(const l of fs.readFileSync(new URL('./.env.local',import.meta.url),'utf8').split(/\n/)){const i=l.indexOf('=');if(i>0)process.env[l.slice(0,i)]??=l.slice(i+1).trim();}}catch{}
+if(!process.env.UNICITY_ORACLE_KEY)console.warn('UNICITY_ORACLE_KEY unset: set env or .env.local (chmod 600), never hardcode');
+const base=createNodeProviders({network:NETWORK,dataDir:'./wallet-data',oracle:{apiKey:process.env.UNICITY_ORACLE_KEY}});
+const {sphere,created}=await Sphere.init({...createWalletApiProviders(base,{baseUrl:'https://wallet-api.unicity.network',network:NETWORK,deviceId:'sambfun-sambsea-1'}),network:NETWORK,autoGenerate:true,market:true});
+const out={network:NETWORK,created,identity:sphere.identity,checks:{}};
+const step=async(name,fn)=>{try{out.checks[name]={pass:true,result:await fn()}}catch(e){out.checks[name]={pass:false,error:String(e.message||e)}}};
+await step('sign_message',async()=>{const msg='SambFun/SambSea VM test '+new Date().toISOString();const sig=sphere.signMessage(msg);return{sigLen:sig.length,verified:verifySignedMessage(msg,sig,sphere.identity.chainPubkey)}});
+await step('curve_launch_buy_sell',async()=>{const l=new Launch({name:'VM Test',symbol:'VMT',creator:'vm'});const b=l.buy(1);const s=l.sell(b.tokens/2);return{buyTokens:b.tokens,sellUct:s.uct,price:l.price}});
+await TokenRegistry.waitForReady();const coinId=getCoinIdBySymbol('UCT');
+await step('mint_uct',()=>sphere.payments.mint(coinId,1000000n));
+await step('mint_nft',()=>sphere.payments.mintNft({content:{kind:'metadata',name:'Samb Lobster VM Test',description:'SambSea VM test mint testnet2',image:null,animation_url:null,external_url:'https://shisangmoebie.github.io/SambFun/',attributes:[{trait_type:'Marketplace',value:'SambSea'}],collection:'SambSea Genesis',collection_id:null},sign:true}));
+await step('assets',()=>sphere.payments.assets());
+await step('coinless_nfts',async()=>sphere.payments.coinless());
+await step('list_intent_market',async()=>{if(!sphere.market)throw Error('sphere.market null: enable market:true in Sphere.init');return sphere.market.postIntent({description:'SambSea VM test listing 1 UCT',intentType:'sell',category:'nft',price:1,currency:'UCT',expiresInDays:7})});
+await step('send_nft_guard',async()=>({note:'Connect send_nft may return -32601 in Sphere wallet (not implemented); app shows friendly settlement-pending message, no transfer attempted in VM test',paymentsSendNft:typeof sphere.payments.sendNft}));
+fs.writeFileSync('vm-test-result.json',JSON.stringify(out,(k,v)=>typeof v==='bigint'?v.toString():v,2));
+console.log(JSON.stringify(out,(k,v)=>typeof v==='bigint'?v.toString():v,2));
+await sphere.destroy();TokenRegistry.destroy();

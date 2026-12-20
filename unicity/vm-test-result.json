@@ -1,0 +1,108 @@
+{
+  "network": "testnet2",
+  "created": false,
+  "identity": {
+    "chainPubkey": "038ef26608b1ae6bf51a55074dd86f37285bdddba9e685a6e8106e0640b320af86",
+    "directAddress": "DIRECT://0000695ebe6b9becabfe3bb092d5a97f9f8e8d153ee529d9ec2a3f702ff8862e39579e6520b6",
+    "ipnsName": "12D3KooWedb71e8a989ec89a147dd80b3e6d145173fdcbc1"
+  },
+  "checks": {
+    "sign_message": {
+      "pass": true,
+      "result": {
+        "sigLen": 130,
+        "verified": true
+      }
+    },
+    "curve_launch_buy_sell": {
+      "pass": true,
+      "result": {
+        "buyTokens": 32258064.516129017,
+        "sellUct": 0.5081967213114744,
+        "price": 3.099166890620801e-8
+      }
+    },
+    "mint_uct": {
+      "pass": true,
+      "result": {
+        "success": true,
+        "tokenId": "eeb94ad6ab592418714d88795b1c1eb02e51d8b1ce48eb39aea4d2ce42f499d1"
+      }
+    },
+    "mint_nft": {
+      "pass": true,
+      "result": {
+        "success": true,
+        "tokenId": "0124b98dce901f1c34fd5282ddcd22ce9a2e975c749e53d2e21fb273881e70e6"
+      }
+    },
+    "assets": {
+      "pass": true,
+      "result": [
+        {
+          "coinId": "f581d30f593e4b369d684a4563b5246f07b1d265f7178a2c0a82b81f39c24dc0",
+          "symbol": "UCT",
+          "name": "Unicity",
+          "decimals": 18,
+          "iconUrl": "https://raw.githubusercontent.com/unicitynetwork/unicity-ids/refs/heads/main/unicity_logo_32.png",
+          "totalAmount": "3000000",
+          "tokenCount": 3,
+          "confirmedAmount": "3000000",
+          "unconfirmedAmount": "0",
+          "confirmedTokenCount": 3,
+          "unconfirmedTokenCount": 0,
+          "transferringTokenCount": 0,
+          "transferringAmount": "0",
+          "priceUsd": null,
+          "priceEur": null,
+          "change24h": null,
+          "fiatValueUsd": null,
+          "fiatValueEur": null
+        }
+      ]
+    },
+    "coinless_nfts": {
+      "pass": true,
+      "result": [
+        {
+          "tokenId": "a8706de47c050435bf1f3b728069c9bd22e6bbff8d759c89089e938e66d30f20",
+          "tokenType": "971a26eef0e3aeb22bd3e7d44c47ce963400037e8df42b50d4d44e1589f83826",
+          "name": "unicity",
+          "stateHash": "0000f6d863c839ac820e28c7967dc6d96ee6f6b06bce0934c649a6c30a9ee1aa3e45",
+          "transferring": false,
+          "createdAt": 1797738188977,
+          "updatedAt": 1797738188977
+        },
+        {
+          "tokenId": "136d855a53cf3e305b9ca98a1d4c6e86e0f9b29c44f42633c5c75497716ffa0e",
+          "tokenType": "971a26eef0e3aeb22bd3e7d44c47ce963400037e8df42b50d4d44e1589f83826",
+          "name": "unicity",
+          "stateHash": "0000e04e21cac631893aa292b7f0e66bc76bf1416f0ca260e776296fa1dfa38ce786",
+          "transferring": false,
+          "createdAt": 1797738188977,
+          "updatedAt": 1797738188977
+        },
+        {
+          "tokenId": "0124b98dce901f1c34fd5282ddcd22ce9a2e975c749e53d2e21fb273881e70e6",
+          "tokenType": "971a26eef0e3aeb22bd3e7d44c47ce963400037e8df42b50d4d44e1589f83826",
+          "name": "unicity",
+          "stateHash": "00006ebbb2562ff1db6b9d970e38acfe11290f42fa87b2b9406a3216be4c9bac7c35",
+          "transferring": false,
+          "createdAt": 1797738205392,
+          "updatedAt": 1797738205392
+        }
+      ]
+    },
+    "list_intent_market": {
+      "pass": false,
+      "error": "The operation was aborted due to timeout"
+    },
+    "send_nft_guard": {
+      "pass": true,
+      "result": {
+        "note": "Connect send_nft may return -32601 in Sphere wallet (not implemented); app shows friendly settlement-pending message, no transfer attempted in VM test",
+        "paymentsSendNft": "undefined"
+      }
+    }
+  }
+}
