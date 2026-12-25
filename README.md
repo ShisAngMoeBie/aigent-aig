@@ -37,3 +37,10 @@ Testnet only. No mainnet, no real value.
 <sub>muse.ai invite [4FYQ09](https://muse.ai) · Unicity SphereQuests invite [SG2O70GM](https://sphere.unicity.network) (@sol)</sub>
 
 **Engines live 2026-12-23:** soft pivot — hard cap 1,000 tx/chain/day total, sniper + bridge relayer hourly, 25% balance quota spend ceiling only, no self-transfers. Sniper (all 11 chains incl. Arc/Robinhood, terms risk noted) 211 swaps on 2026-12-23, last success 20:39 WIB, max 21/chain; bridge relayer last success 20:42 WIB, pending 1/failed 0, Base Sepolia lag 292,359 held (improving), other 10 caught up; Polygon Amoy pending 0.016583 POL at block 56,212,632; all 11 chains live-verified. Doorway: https://shisangmoebie.github.io/aiGent/
+
+<!-- referral: muse.ai:4FYQ09; unicity-spherequests:SG2O70GM -->
+<sub>muse.ai invite [4FYQ09](https://muse.ai) · Unicity SphereQuests invite [SG2O70GM](https://sphere.unicity.network) (@sol)</sub>
+
+**Engines live 2026-12-24:** soft pivot — hard cap 1,000 tx/chain/day total, sniper + bridge relayer hourly, 25% balance quota spend ceiling only, no self-transfers. Sniper (all 11 chains incl. Arc/Robinhood, terms risk noted) 207 swaps on 2026-12-24, last success 20:40 WIB, max 21/chain; bridge relayer last success 20:41 WIB, pending 1/failed 0, Base Sepolia lag 277,994 held, other 10 caught up; Polygon Amoy pending 0.016583 POL at block 56,299,089; all 11 chains live-verified. Doorway: https://shisangmoebie.github.io/aiGent/
+
+**Engines live 2026-12-25:** soft pivot — hard cap 1,000 tx/chain/day total, sniper + bridge relayer hourly, 25% balance quota spend ceiling only, no self-transfers. Sniper (all 11 chains incl. Arc/Robinhood, terms risk noted) 207 swaps on 2026-12-25, last success 20:40 WIB, max 21/chain; bridge relayer last success 20:41 WIB, pending 1/failed 0, Base Sepolia lag 333,091 + DogeOS head fetch failed held, other 9 caught up; Polygon Amoy pending 0.016583 POL at block 56,385,445; all 11 chains live-verified. Doorway: https://shisangmoebie.github.io/aiGent/
